@@ -28,6 +28,7 @@ export default {
     passPercent: 81, // 750 on a linear 100–900 mapping ≈ 81% (CompTIA scaling is not linear — estimate only)
     format: 'Multiple-choice and **performance-based** questions (simulations such as configuring firewall rules). The labs in this course practise that style.',
     guideUrl: 'https://www.comptia.org/en-us/certifications/security/v8/',
+    pbqFirst: true, // CompTIA exams open with their performance-based questions
   },
   domains: [
     { id: 'concepts', name: '1.0 General Security Concepts', weight: 16 },

@@ -164,6 +164,15 @@ export default {
     },
   ],
   quiz: [
+    { id: 'pm-pbq1', type: 'match', domain: 'program', stem: 'Drag each decision to the risk-management strategy it represents.',
+      targets: ['Mitigate', 'Transfer', 'Avoid', 'Accept'],
+      items: [
+        { text: 'Add MFA to the remote-access portal', target: 0 }, { text: 'Segment the payment network from office PCs', target: 0 },
+        { text: 'Buy a cyber-insurance policy', target: 1 }, { text: 'Outsource card processing with contractual liability', target: 1 },
+        { text: 'Shut down a legacy public FTP service nobody needs', target: 2 },
+        { text: 'Sign an exception for a low-impact flaw on a kiosk retiring next month', target: 3 },
+      ],
+      explanation: '**Mitigate** reduces likelihood or impact with controls. **Transfer** shifts the financial impact to a third party. **Avoid** stops the risky activity altogether. **Accept** acknowledges the risk formally — an exception approved by the risk owner.', refs: ['risk-management'] },
     { id: 'pm-q1', domain: 'program', stem: 'A document states "All data at rest classified as Confidential must be encrypted using AES-256." What type of document is this?',
       choices: ['Policy', 'Standard', 'Guideline', 'Procedure'], answer: [1],
       explanation: 'A specific, mandatory, measurable requirement that implements policy is a **standard**.', refs: ['governance'] },

@@ -1,7 +1,8 @@
 // Shared question renderer for section quizzes and the sample exam.
 
 import { h, md, inline } from '../core/dom.js';
-import { isCorrect } from '../core/quiz-engine.js';
+import { isCorrect, credit, qType, hasAnswer } from '../core/quiz-engine.js';
+import { renderOrder, renderMatch } from './pbq.js';
 import { link } from '../core/router.js';
 
 const NUM_WORDS = ['', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'];
@@ -17,6 +18,7 @@ const NUM_WORDS = ['', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'];
  */
 export function renderQuestion({ cert, item, selected = [], onChange, reveal = false, number }) {
   const { q, order } = item;
+  if (qType(q) !== 'mcq') return renderPbqQuestion({ cert, item, selected, onChange, reveal, number });
   const multi = q.answer.length > 1;
   const name = `q-${q.id}-${Math.random().toString(36).slice(2, 7)}`;
   const sel = new Set(selected);
@@ -41,7 +43,6 @@ export function renderQuestion({ cert, item, selected = [], onChange, reveal = f
     return label;
   });
 
-  const refs = (q.refs || []).map((id) => cert._chapters.get(id)).filter(Boolean);
   const ok = isCorrect(q, selected);
   return h('div', { class: 'question', id: `question-${q.id}` },
     h('div', { class: 'stem' },
@@ -49,10 +50,36 @@ export function renderQuestion({ cert, item, selected = [], onChange, reveal = f
       h('span', { html: inline(q.stem) }),
       multi && !/choose/i.test(q.stem) ? h('span', { class: 'muted' }, ` (Choose ${NUM_WORDS[q.answer.length] || q.answer.length}.)`) : null),
     h('div', { class: 'choices' }, choices),
-    reveal ? h('div', { class: 'explain' },
-      h('div', {}, h('span', { class: `badge ${ok ? 'good' : 'bad'}` }, ok ? 'Correct' : selected.length ? 'Incorrect' : 'Unanswered')),
-      md('div', q.explanation, { style: { marginTop: '6px' } }),
-      refs.length ? h('div', { class: 'refs' }, 'Review: ', refs.map((c, i) => [i ? ' · ' : '', h('a', { href: link('cert', cert.id, 'chapter', c.id) }, `${c._section.title} › ${c.title}`)])) : null,
-    ) : null,
+    reveal ? explain(cert, q, h('span', { class: `badge ${ok ? 'good' : 'bad'}` }, ok ? 'Correct' : selected.length ? 'Incorrect' : 'Unanswered')) : null,
   );
+}
+
+function explain(cert, q, badge) {
+  const refs = (q.refs || []).map((id) => cert._chapters.get(id)).filter(Boolean);
+  return h('div', { class: 'explain' },
+    h('div', {}, badge),
+    md('div', q.explanation, { style: { marginTop: '6px' } }),
+    refs.length ? h('div', { class: 'refs' }, 'Review: ', refs.map((c, i) => [i ? ' · ' : '', h('a', { href: link('cert', cert.id, 'chapter', c.id) }, `${c._section.title} › ${c.title}`)])) : null);
+}
+
+/** Performance-based question (ordering or drag-and-drop) with partial credit. */
+function renderPbqQuestion({ cert, item, selected, onChange, reveal, number }) {
+  const { q, order } = item;
+  const t = qType(q);
+  const body = (t === 'order' ? renderOrder : renderMatch)({ q, order, selected, onChange, reveal });
+  let badge = null;
+  if (reveal) {
+    const c = credit(q, selected);
+    const n = q.items.length, got = Math.round(c * n);
+    badge = !hasAnswer(q, selected) ? h('span', { class: 'badge bad' }, 'Unanswered')
+      : c === 1 ? h('span', { class: 'badge good' }, `Correct — ${n}/${n}`)
+        : h('span', { class: `badge ${c >= 0.5 ? 'warn' : 'bad'}` }, `Partial credit — ${got}/${n} ${t === 'order' ? 'in the right position' : 'placed correctly'} (${Math.round(c * 100)}%)`);
+  }
+  return h('div', { class: 'question pbq-question', id: `question-${q.id}` },
+    h('div', { class: 'stem' },
+      number ? h('span', { class: 'muted' }, `${number}. `) : null,
+      h('span', { class: 'badge pbq-tag' }, t === 'order' ? 'Performance-based · Ordering' : 'Performance-based · Drag and drop'), ' ',
+      h('span', { html: inline(q.stem) })),
+    body,
+    reveal ? explain(cert, q, badge) : null);
 }

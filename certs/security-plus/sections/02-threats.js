@@ -177,6 +177,17 @@ export default {
     },
   ],
   quiz: [
+    { id: 'th-pbq1', type: 'match', domain: 'threats', stem: 'Match each scenario to the social-engineering technique it describes.',
+      targets: ['Vishing', 'Smishing', 'Business email compromise', 'Watering hole', 'Typosquatting', 'Pretexting'],
+      items: [
+        { text: 'A caller claiming to be from the bank asks a customer to read out a one-time code', target: 0 },
+        { text: 'A text message says a parcel is held until a fee is paid via a link', target: 1 },
+        { text: 'A vendor’s real mailbox is used to send new bank details for invoice payments', target: 2 },
+        { text: 'An industry forum that engineers visit daily is compromised to serve malware', target: 3 },
+        { text: 'Attackers register examp1e.com to catch users who mistype the real domain', target: 4 },
+        { text: '“I’m the new auditor — I need a list of admin accounts by noon for the review”', target: 5 },
+      ],
+      explanation: '**Vishing** is voice phishing and **smishing** is SMS phishing. **BEC** abuses a compromised or spoofed business mailbox for payments or data. A **watering hole** compromises a site the targets already trust. **Typosquatting** registers look-alike domains. **Pretexting** wraps the request in an invented scenario that seems to justify it.', refs: ['threat-actors-vectors'] },
     { id: 'th-q1', domain: 'threats', stem: 'A well-funded group maintains stealthy access to a defense contractor’s network for 18 months, exfiltrating design documents. Which threat actor is MOST likely responsible?',
       choices: ['Unskilled attacker', 'Hacktivist', 'Nation-state', 'Shadow IT'], answer: [2],
       explanation: 'Long-term, stealthy, well-resourced espionage is characteristic of a **nation-state** APT.', refs: ['threat-actors-vectors'] },

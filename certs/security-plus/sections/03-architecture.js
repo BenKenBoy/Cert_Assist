@@ -153,6 +153,14 @@ export default {
     },
   ],
   quiz: [
+    { id: 'ar-pbq1', type: 'match', domain: 'architecture', stem: 'Drag each system into the security zone where it belongs.',
+      targets: ['Screened subnet (DMZ)', 'Internal network', 'Management network'],
+      items: [
+        { text: 'Public web server', target: 0 }, { text: 'Inbound email gateway', target: 0 }, { text: 'Reverse proxy for the customer portal', target: 0 },
+        { text: 'Customer database', target: 1 }, { text: 'Domain controller', target: 1 }, { text: 'HR file server', target: 1 },
+        { text: 'Jump server used by administrators', target: 2 }, { text: 'Switch and firewall management interfaces', target: 2 },
+      ],
+      explanation: 'Systems that must accept connections from the internet go in the **screened subnet**, so a compromise there doesn’t land the attacker inside. Sensitive data stores and identity services stay **internal**, reachable only from the tiers that need them. Administrative access goes through a separate **management network** (jump server, device management interfaces).', refs: ['enterprise-infrastructure', 'architecture-models'] },
     { id: 'ar-q1', domain: 'architecture', stem: 'A manufacturing plant runs SCADA systems on a legacy OS that cannot be patched without vendor recertification. What is the BEST way to reduce risk?',
       choices: ['Install the latest OS patches immediately', 'Segment the SCADA network from the corporate network and restrict traffic', 'Move the SCADA systems to a public cloud', 'Disable all logging to improve performance'], answer: [1],
       explanation: 'When patching isn’t possible, **segmentation/isolation** is the key compensating control for OT.', refs: ['architecture-models', 'vulnerabilities'] },

@@ -18,7 +18,7 @@ test('score breaks results down by domain', () => {
   ]);
   assert.equal(r.correct, 2);
   assert.equal(r.percent, 67);
-  assert.deepEqual(r.byDomain, { a: { correct: 1, total: 2 }, b: { correct: 1, total: 1 } });
+  assert.deepEqual(r.byDomain, { a: { correct: 1, total: 2, points: 1 }, b: { correct: 1, total: 1, points: 1 } });
 });
 
 test('buildExam allocates by domain weight and never duplicates', () => {

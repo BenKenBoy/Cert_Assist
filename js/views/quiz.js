@@ -1,7 +1,7 @@
 import { h, clear, put } from '../core/dom.js';
 import { isSectionLocked, domainName } from '../core/registry.js';
 import { update, getSettings } from '../core/store.js';
-import { presentQuestion, score, shuffle } from '../core/quiz-engine.js';
+import { presentQuestion, score, shuffle, hasAnswer, isPbq } from '../core/quiz-engine.js';
 import { link } from '../core/router.js';
 import { renderQuestion } from './question.js';
 import { lockedNotice } from './section.js';
@@ -23,8 +23,8 @@ export function quizView({ cert, params, refreshChrome }) {
     put(root, 
       h('div', { class: 'breadcrumb' }, h('a', { href: link('cert', cert.id) }, cert.code), ' › ', h('a', { href: link('cert', cert.id, 'section', s.id) }, s.title), ' › Quiz'),
       h('h1', {}, `${s.title} — Section quiz`),
-      h('p', { class: 'muted' }, `${items.length} questions. Score ${passMark}% or higher to complete the section. Every answer links back to the chapter that covers it.`),
-      items.map((item, i) => renderQuestion({ cert, item, number: i + 1, onChange: (sel) => { if (sel.length) answers.set(item.q.id, sel); else answers.delete(item.q.id); paintCounter(); } })),
+      h('p', { class: 'muted' }, `${items.length} questions${items.some((it) => isPbq(it.q)) ? `, including ${items.filter((it) => isPbq(it.q)).length} performance-based (partial credit)` : ''}. Score ${passMark}% or higher to complete the section. Every answer links back to the chapter that covers it.`),
+      items.map((item, i) => renderQuestion({ cert, item, number: i + 1, onChange: (sel) => { if (hasAnswer(item.q, sel)) answers.set(item.q.id, sel); else answers.delete(item.q.id); paintCounter(); } })),
       h('div', { class: 'row between' }, counter, h('button', { class: 'btn primary', onclick: () => submit(items, answers) }, 'Submit answers')),
     );
   }
@@ -45,9 +45,9 @@ export function quizView({ cert, params, refreshChrome }) {
       h('h1', {}, 'Quiz results'),
       h('div', { class: 'card' },
         h('div', { class: 'row between' },
-          h('div', {}, h('div', { class: 'score-big' }, `${result.percent}%`), h('div', { class: 'muted' }, `${result.correct} of ${result.total} correct`)),
+          h('div', {}, h('div', { class: 'score-big' }, `${result.percent}%`), h('div', { class: 'muted' }, `${result.correct} of ${result.total} fully correct${result.points !== result.correct ? ' · includes partial credit' : ''}`)),
           h('span', { class: `badge ${passed ? 'good' : 'bad'}`, style: { fontSize: '1rem' } }, passed ? 'Section passed' : `Below ${passMark}% — review and retry`)),
-        h('table', { class: 'data' }, h('tbody', {}, Object.entries(result.byDomain).map(([d, r]) => h('tr', {}, h('td', {}, domainName(cert, d)), h('td', {}, `${r.correct}/${r.total}`))))),
+        h('table', { class: 'data' }, h('tbody', {}, Object.entries(result.byDomain).map(([d, r]) => h('tr', {}, h('td', {}, domainName(cert, d)), h('td', {}, `${r.correct}/${r.total}${r.points !== r.correct ? ` (${Math.round((r.points / r.total) * 100)}% with partial credit)` : ''}`))))),
         h('div', { class: 'row' },
           h('button', { class: 'btn', onclick: start }, 'Retake quiz'),
           h('a', { class: 'btn', href: link('cert', cert.id, 'cheatsheet', s.id) }, 'Cheat sheet'),

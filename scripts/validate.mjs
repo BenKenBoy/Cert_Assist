@@ -39,18 +39,37 @@ function validateCert(cert, label) {
     unique(q.id, 'question');
     const p = `${where} › ${q.id}`;
     if (!q.stem) err(`${p}: missing stem`);
-    if (!Array.isArray(q.choices) || q.choices.length < 2) err(`${p}: needs ≥2 choices`);
-    if (!Array.isArray(q.answer) || !q.answer.length) err(`${p}: answer must be a non-empty array of indexes`);
-    else {
-      if (new Set(q.answer).size !== q.answer.length) err(`${p}: duplicate answer indexes`);
-      for (const a of q.answer) if (!Number.isInteger(a) || a < 0 || a >= (q.choices || []).length) err(`${p}: answer index ${a} out of range`);
-      if (q.answer.length >= (q.choices || []).length) err(`${p}: every choice is correct`);
+    const type = q.type || 'mcq';
+    if (type === 'order') {
+      if (!Array.isArray(q.items) || q.items.length < 3) err(`${p}: ordering questions need ≥3 items`);
+      else if (new Set(q.items).size !== q.items.length) err(`${p}: duplicate ordering items`);
+      if (q.items?.length > 8) warn(`${p}: more than 8 items is hard to order on small screens`);
+    } else if (type === 'match') {
+      if (!Array.isArray(q.targets) || q.targets.length < 2) err(`${p}: drag-and-drop questions need ≥2 targets`);
+      if (!Array.isArray(q.items) || q.items.length < 3) err(`${p}: drag-and-drop questions need ≥3 items`);
+      for (const [i, it] of (q.items || []).entries()) {
+        if (!it?.text) err(`${p}: item ${i} needs text`);
+        if (it?.target != null && (!Number.isInteger(it.target) || it.target < 0 || it.target >= (q.targets || []).length)) err(`${p}: item ${i} target ${it.target} out of range`);
+      }
+      const used = new Set((q.items || []).map((it) => it.target).filter((t) => t != null));
+      (q.targets || []).forEach((t, i) => { if (!used.has(i)) warn(`${p}: target "${t}" receives no items`); });
+      if (new Set((q.items || []).map((it) => it.text)).size !== (q.items || []).length) err(`${p}: duplicate item text`);
+    } else if (type !== 'mcq') {
+      err(`${p}: unknown question type "${type}"`);
+    } else {
+      if (!Array.isArray(q.choices) || q.choices.length < 2) err(`${p}: needs ≥2 choices`);
+      if (!Array.isArray(q.answer) || !q.answer.length) err(`${p}: answer must be a non-empty array of indexes`);
+      else {
+        if (new Set(q.answer).size !== q.answer.length) err(`${p}: duplicate answer indexes`);
+        for (const a of q.answer) if (!Number.isInteger(a) || a < 0 || a >= (q.choices || []).length) err(`${p}: answer index ${a} out of range`);
+        if (q.answer.length >= (q.choices || []).length) err(`${p}: every choice is correct`);
+      }
     }
     if (domains.size && !domains.has(q.domain)) err(`${p}: unknown domain "${q.domain}"`);
     if (!q.explanation) err(`${p}: missing explanation`);
     if (!q.refs?.length) warn(`${p}: no refs — results can't link back to study material`);
     for (const r of q.refs || []) if (!chapterIds.has(r)) err(`${p}: ref "${r}" is not a chapter id`);
-    if (q.answer?.length > 1 && !/choose/i.test(q.stem)) warn(`${p}: multi-select stem should say "(Choose TWO.)" etc.`);
+    if (type === 'mcq' && q.answer?.length > 1 && !/choose/i.test(q.stem)) warn(`${p}: multi-select stem should say "(Choose TWO.)" etc.`);
   };
 
   for (const s of sections) {

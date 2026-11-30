@@ -1,7 +1,7 @@
 import { h, clear, fmtDate, pct, progressBar, put } from '../core/dom.js';
 import { certStatus, examPool, domainName } from '../core/registry.js';
 import { getProgress, update } from '../core/store.js';
-import { buildExam, presentQuestion, score, scaled } from '../core/quiz-engine.js';
+import { buildExam, presentQuestion, score, scaled, hasAnswer, isPbq, credit } from '../core/quiz-engine.js';
 import { link, setLeaveGuard } from '../core/router.js';
 import { renderQuestion } from './question.js';
 
@@ -40,7 +40,7 @@ export function examView({ cert, refreshChrome }) {
     count.addEventListener('change', paintMins); timed.addEventListener('change', paintMins); paintMins();
     put(root, 
       h('div', { class: 'card' },
-        h('p', {}, `Questions are drawn from a bank of ${pool.length}, weighted by the official domain percentages. You can flag questions and move freely before submitting. Every answer is explained with links back to the study material.`),
+        h('p', {}, `Questions are drawn from a bank of ${pool.length}${pool.some(isPbq) ? ` (${pool.filter(isPbq).length} performance-based)` : ''}, weighted by the official domain percentages.${ex.pbqFirst && pool.some(isPbq) ? ' As on the real exam, performance-based questions come first; they earn partial credit.' : ''} You can flag questions and move freely before submitting. Every answer is explained with links back to the study material.`),
         h('label', { class: 'field' }, h('span', {}, 'Length'), count),
         h('label', { class: 'toggle' }, timed, 'Timed'), ' ', mins,
         h('div', { class: 'row', style: { marginTop: '14px' } }, h('button', { class: 'btn primary', onclick: () => run(+count.value, timed.checked) }, 'Start exam'))),
@@ -58,12 +58,12 @@ export function examView({ cert, refreshChrome }) {
           h('td', {}, fmtDate(e.at)), h('td', {}, `${e.percent}%`),
           h('td', {}, h('span', { class: `badge ${e.percent >= passPercent ? 'good' : 'bad'}` }, e.percent >= passPercent ? 'Pass' : 'Fail')),
           h('td', {}, `${e.correct}/${e.total}`), h('td', {}, e.timed ? fmtTime(e.seconds) : 'untimed'),
-          cert.domains.map((d) => h('td', {}, e.byDomain[d.id] ? `${pct(e.byDomain[d.id].correct, e.byDomain[d.id].total)}%` : '—')))))));
+          cert.domains.map((d) => h('td', {}, e.byDomain[d.id] ? `${pct(e.byDomain[d.id].points ?? e.byDomain[d.id].correct, e.byDomain[d.id].total)}%` : '—')))))));
   }
 
   // ---------------- Running ----------------
   function run(n, timed) {
-    const items = buildExam(pool, cert.domains, n).map((q) => presentQuestion(q));
+    const items = buildExam(pool, cert.domains, n, Math.random, { pbqFirst: !!ex.pbqFirst }).map((q) => presentQuestion(q));
     const answers = new Map();
     const flags = new Set();
     let cur = 0;
@@ -103,7 +103,7 @@ export function examView({ cert, refreshChrome }) {
         h('div', { class: 'card' },
           h('div', { class: 'row between small muted' }, h('span', {}, `Question ${cur + 1} of ${items.length}`),
             h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: flags.has(item.q.id), onchange: (e) => { if (e.target.checked) flags.add(item.q.id); else flags.delete(item.q.id); paintNav(); } }), 'Flag for review')),
-          renderQuestion({ cert, item, selected: answers.get(item.q.id) || [], onChange: (sel) => { if (sel.length) answers.set(item.q.id, sel); else answers.delete(item.q.id); paintNav(); } })),
+          renderQuestion({ cert, item, selected: answers.get(item.q.id) || [], onChange: (sel) => { if (hasAnswer(item.q, sel)) answers.set(item.q.id, sel); else answers.delete(item.q.id); paintNav(); } })),
         h('div', { class: 'row between', style: { marginTop: '12px' } },
           h('button', { class: 'btn', disabled: cur === 0, onclick: () => { cur--; paint(); } }, '← Previous'),
           h('span', { class: 'small muted' }, `${answers.size} answered · ${flags.size} flagged`),
@@ -119,7 +119,7 @@ export function examView({ cert, refreshChrome }) {
       setLeaveGuard(null);
       const seconds = Math.min(elapsed(), timedArg ? lim : Infinity);
       const result = score(itemsArg.map((it) => ({ q: it.q, selected: answersArg.get(it.q.id) || [] })));
-      update(cert.id, (p) => p.exams.push({ at: Date.now(), correct: result.correct, total: result.total, percent: result.percent, byDomain: result.byDomain, timed: timedArg, seconds }));
+      update(cert.id, (p) => p.exams.push({ at: Date.now(), correct: result.correct, points: result.points, total: result.total, percent: result.percent, byDomain: result.byDomain, timed: timedArg, seconds }));
       refreshChrome();
       results(itemsArg, answersArg, result, timeUp, seconds, timedArg);
     }
@@ -136,7 +136,7 @@ export function examView({ cert, refreshChrome }) {
       clear(review);
       items.forEach((item, i) => {
         const sel = answers.get(item.q.id) || [];
-        const right = score([{ q: item.q, selected: sel }]).correct === 1;
+        const right = credit(item.q, sel) === 1;
         if (wrongOnly && right) return;
         put(review, h('div', { class: 'card' }, h('div', { class: 'small muted' }, domainName(cert, item.q.domain)), renderQuestion({ cert, item, number: i + 1, selected: sel, reveal: true })));
       });
@@ -147,7 +147,7 @@ export function examView({ cert, refreshChrome }) {
     // Study recommendations: weakest domain → chapters referenced by missed questions.
     const missedRefs = new Map();
     for (const it of items) {
-      if (score([{ q: it.q, selected: answers.get(it.q.id) || [] }]).correct) continue;
+      if (credit(it.q, answers.get(it.q.id) || []) === 1) continue;
       for (const r of it.q.refs || []) missedRefs.set(r, (missedRefs.get(r) || 0) + 1);
     }
     const recs = [...missedRefs.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, n]) => ({ c: cert._chapters.get(id), n })).filter((r) => r.c);
@@ -157,14 +157,14 @@ export function examView({ cert, refreshChrome }) {
       h('h1', {}, 'Exam results'),
       timeUp ? h('div', { class: 'callout warning' }, h('div', { class: 'callout-title' }, 'Time expired'), 'The exam was submitted automatically.') : null,
       h('div', { class: 'grid' },
-        h('div', { class: 'card' }, h('div', { class: 'small muted' }, 'Score'), h('div', { class: 'score-big' }, `${result.percent}%`), h('div', { class: 'small muted' }, `${result.correct}/${result.total} correct`)),
+        h('div', { class: 'card' }, h('div', { class: 'small muted' }, 'Score'), h('div', { class: 'score-big' }, `${result.percent}%`), h('div', { class: 'small muted' }, `${result.correct}/${result.total} fully correct${result.points !== result.correct ? ' · partial credit counted' : ''}`)),
         ex.scale ? h('div', { class: 'card' }, h('div', { class: 'small muted' }, 'Approx. scaled score'), h('div', { class: 'score-big' }, String(scaled(result.percent, ex.scale))), h('div', { class: 'small muted' }, `Pass mark ${ex.passingScore} · linear estimate only`)) : null,
         h('div', { class: 'card' }, h('div', { class: 'small muted' }, 'Result'), h('div', { class: 'score-big', style: { color: passed ? 'var(--good)' : 'var(--bad)' } }, passed ? 'PASS' : 'FAIL'), h('div', { class: 'small muted' }, timed ? `Time used ${fmtTime(seconds)}` : 'Untimed'))),
       h('h2', {}, 'Breakdown by domain'),
       h('table', { class: 'data' }, h('thead', {}, h('tr', {}, h('th', {}, 'Domain'), h('th', {}, 'Weight'), h('th', {}, 'Correct'), h('th', { style: { width: '35%' } }, ''))),
         h('tbody', {}, cert.domains.map((d) => {
           const r = result.byDomain[d.id] || { correct: 0, total: 0 };
-          const p = pct(r.correct, r.total);
+          const p = pct(r.points ?? r.correct, r.total);
           return h('tr', {}, h('td', {}, d.name), h('td', {}, `${d.weight}%`), h('td', {}, r.total ? `${r.correct}/${r.total} (${p}%)` : '—'), h('td', {}, r.total ? progressBar(p, p >= passPercent ? 'good' : '') : null));
         }))),
       recs.length ? [h('h2', {}, 'Review these chapters'), h('ul', {}, recs.map((r) => h('li', {}, h('a', { href: link('cert', cert.id, 'chapter', r.c.id) }, `${r.c._section.title} › ${r.c.title}`), h('span', { class: 'muted small' }, ` — ${r.n} missed`))))] : null,

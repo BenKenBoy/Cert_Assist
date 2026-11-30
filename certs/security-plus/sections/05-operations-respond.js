@@ -113,6 +113,9 @@ export default {
     },
   ],
   quiz: [
+    { id: 'op2-pbq1', type: 'order', domain: 'operations', stem: 'Put the phases of the incident response process in order.',
+      items: ['Preparation', 'Detection', 'Analysis', 'Containment', 'Eradication', 'Recovery', 'Lessons learned'],
+      explanation: '**Preparation → Detection → Analysis → Containment → Eradication → Recovery → Lessons learned.** Contain before you eradicate (stop the spread first), and recover only once the threat is removed. Lessons learned feeds back into preparation.', refs: ['incident-response'] },
     { id: 'op2-q1', domain: 'operations', stem: 'A security team needs to collect logs from firewalls, servers and SaaS applications, correlate them, and generate alerts. Which tool should be deployed?',
       choices: ['NetFlow collector', 'SIEM', 'Vulnerability scanner', 'DLP'], answer: [1],
       explanation: 'A **SIEM** aggregates and correlates logs from many sources and generates alerts.', refs: ['monitoring-alerting'] },

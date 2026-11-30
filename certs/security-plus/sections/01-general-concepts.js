@@ -150,6 +150,15 @@ export default {
     },
   ],
   quiz: [
+    { id: 'gc-pbq1', type: 'match', domain: 'concepts', stem: 'Drag each control to its control **category**.',
+      targets: ['Technical', 'Managerial', 'Operational', 'Physical'],
+      items: [
+        { text: 'Firewall access control list', target: 0 }, { text: 'Multifactor authentication', target: 0 },
+        { text: 'Annual risk assessment', target: 1 }, { text: 'Vendor security assessment', target: 1 },
+        { text: 'Security awareness training', target: 2 }, { text: 'Security guard patrols', target: 2 },
+        { text: 'Bollards at the entrance', target: 3 }, { text: 'Locked server-room door', target: 3 },
+      ],
+      explanation: '**Technical** controls are implemented in systems (ACLs, MFA). **Managerial** controls are oversight decisions (risk and vendor assessments). **Operational** controls are carried out by people day to day (training, guard patrols). **Physical** controls are tangible barriers (bollards, locks). Category says *how* a control is implemented; type (preventive, detective…) says *what it does*.', refs: ['security-controls'] },
     { id: 'gc-q1', domain: 'concepts', stem: 'A company installs visible cameras and posts signs warning that the premises are monitored. Which control TYPE is primarily intended by the signs?',
       choices: ['Corrective', 'Deterrent', 'Compensating', 'Detective'], answer: [1],
       explanation: 'Warning signs **discourage** attackers — deterrent. The cameras themselves recording would be detective.', refs: ['security-controls'] },

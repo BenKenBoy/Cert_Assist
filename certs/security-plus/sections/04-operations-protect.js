@@ -161,6 +161,9 @@ export default {
     },
   ],
   quiz: [
+    { id: 'op1-pbq1', type: 'order', domain: 'operations', stem: 'Put the vulnerability-management activities in the order they are performed.',
+      items: ['Identify — scan systems and gather threat intelligence', 'Analyse — confirm findings and prioritise with CVSS plus context', 'Respond — patch, reconfigure or apply compensating controls', 'Validate — rescan to confirm the fix worked', 'Report — share metrics and trends with stakeholders'],
+      explanation: 'You find vulnerabilities, decide which matter most (eliminating false positives along the way), fix or mitigate them, **rescan to validate** the fix, then report. Skipping validation is a common exam distractor — a patch that failed to apply looks fixed until you rescan.', refs: ['vulnerability-management'] },
     { id: 'op1-q1', domain: 'operations', stem: 'Attackers are sending emails that appear to come from the company’s own domain. Which combination of controls should be implemented to let receiving servers detect and reject these messages?',
       choices: ['SPF, DKIM and DMARC', 'S/MIME only', 'TLS on the web server', 'DNS filtering'], answer: [0],
       explanation: '**SPF** authorises senders, **DKIM** signs messages and **DMARC** sets the policy to quarantine/reject failures.', refs: ['secure-computing'] },

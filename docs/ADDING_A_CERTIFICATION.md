@@ -27,7 +27,7 @@ Run `npm run validate` after every editing session.
 | `id` | ✓ | Lowercase/digits/hyphens. Also namespaces saved progress, so **don't rename it** after people start studying. |
 | `code`, `vendor`, `title`, `description` | ✓ | Shown on the home page, dashboard and nav. |
 | `status` | ✓ | `'active'` or `'planned'` (planned = roadmap card, not clickable). |
-| `exam` | | `{ questions, questionsNote?, minutes, passingScore?, scale?: [lo, hi], passPercent, format?, guideUrl? }`. `minutes / questions` sets the timed sample exam's pace; `passPercent` is the raw % treated as a pass. |
+| `exam` | | `{ questions, questionsNote?, minutes, passingScore?, scale?: [lo, hi], passPercent, format?, guideUrl?, pbqFirst? }`. `minutes / questions` sets the timed sample exam's pace; `passPercent` is the raw % treated as a pass. |
 | `domains` | ✓ (active) | `[{ id, name, weight }]`, weights summing to **100**. Used to weight the sample exam and break down results. |
 | `sections` | ✓ (active) | Ordered array: introductory first. With strict mode, each unlocks after the previous one is complete. |
 | `examBank` | | Extra exam-only questions. The exam pool = every section quiz question + `examBank`. |
@@ -98,6 +98,27 @@ Tip: lay groups out first, then nodes, and check that edges don't cross unrelate
   shuffle: false,                  // optional: keep choice order (e.g. "All of the above")
 }
 ```
+
+#### Performance-based questions (CompTIA-style)
+
+Two extra types render as interactive questions in quizzes and the sample exam. They earn **partial credit** (the exam percentage counts fractions; "fully correct" counts only perfect answers). Drag-and-drop works with a mouse, by tapping an item and then its destination, or with the keyboard (Tab to an item, Enter, then "Place here"); ordering also has ↑ ↓ buttons.
+
+```js
+// Ordering — list the items in the CORRECT order; they are shuffled when shown (never starting solved).
+// Credit = items in the right position ÷ items.
+{ id: 'ir-pbq1', type: 'order', domain: 'operations', stem: 'Put the phases in order.',
+  items: ['Preparation', 'Detection', 'Analysis', 'Containment'],
+  explanation: '…', refs: ['incident-response'] }
+
+// Drag and drop — each item names its target index; target: null = distractor that should stay in the bank.
+// Targets may receive several items. Credit = items placed correctly ÷ items.
+{ id: 'ctl-pbq1', type: 'match', domain: 'concepts', stem: 'Drag each control to its category.',
+  targets: ['Technical', 'Physical'],
+  items: [{ text: 'Firewall ACL', target: 0 }, { text: 'Bollards', target: 1 }, { text: 'Coffee machine', target: null }],
+  explanation: '…', refs: ['security-controls'] }
+```
+
+Keep ordering questions to 3–8 items and drag-and-drop to about 4–10 items so they fit on a phone. Set `exam.pbqFirst: true` in `cert.js` to open the sample exam with its performance-based questions, as CompTIA does. The validator checks types, target indexes, duplicate items and targets that receive nothing.
 
 Writing guidance (the regimen depends on question quality):
 - Use realistic scenarios with a qualifier ("MOST cost-effective", "LEAST operational overhead").

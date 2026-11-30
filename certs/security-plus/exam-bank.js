@@ -2,6 +2,28 @@
 // follows the official weights (16 / 24 / 19 / 27 / 14).
 
 export default [
+  // ---------- Performance-based questions ----------
+  { id: 'sx-pbq1', type: 'match', domain: 'concepts', stem: 'Drag each algorithm to its type.',
+    targets: ['Symmetric encryption', 'Asymmetric cryptography', 'Hashing'],
+    items: [
+      { text: 'AES-256', target: 0 }, { text: 'ChaCha20', target: 0 },
+      { text: 'RSA', target: 1 }, { text: 'ECDSA', target: 1 }, { text: 'Diffie-Hellman', target: 1 },
+      { text: 'SHA-256', target: 2 }, { text: 'SHA-512', target: 2 },
+    ],
+    explanation: '**Symmetric** ciphers (AES, ChaCha20) use one shared key and are fast for bulk data. **Asymmetric** algorithms use key pairs for key exchange (Diffie-Hellman) and signatures (RSA, ECDSA). **Hashes** (SHA-2 family) are one-way digests for integrity — they don’t encrypt.', refs: ['cryptography'] },
+  { id: 'sx-pbq2', type: 'order', domain: 'operations', stem: 'A compromised server is still running. Put the evidence sources in the order they should be collected (order of volatility).',
+    items: ['CPU registers and cache', 'RAM', 'Swap and temporary files', 'Local disk', 'Remote logs', 'Archived backup media'],
+    explanation: 'Collect the **most volatile first**: registers/cache disappear in nanoseconds, RAM is lost at power-off, swap and temp files are overwritten quickly, disks persist, remote logs persist elsewhere, and backups are the most stable.', refs: ['incident-response'] },
+  { id: 'sx-pbq3', type: 'order', domain: 'concepts', stem: 'Put the steps of a change-management process in order.',
+    items: ['Submit a change request with a named owner', 'Analyse the impact, including security implications', 'Test in non-production and prepare a backout plan', 'Obtain approval from the change advisory board', 'Implement during the maintenance window', 'Verify the result and update documentation'],
+    explanation: 'Changes are **requested** with an owner, **analysed** for impact, **tested** with a **backout plan** ready, **approved** by the CAB (which reviews the tests and backout plan), **implemented** in a maintenance window, then **verified** and documented so records match reality.', refs: ['change-management'] },
+  { id: 'sx-pbq4', type: 'match', domain: 'architecture', stem: 'Replace each insecure protocol with its secure alternative. Not every item is used.',
+    targets: ['SSH', 'SFTP', 'HTTPS', 'SNMPv3', 'LDAPS'],
+    items: [
+      { text: 'Telnet', target: 0 }, { text: 'FTP', target: 1 }, { text: 'HTTP', target: 2 }, { text: 'SNMPv2c', target: 3 }, { text: 'LDAP', target: 4 },
+      { text: 'DNSSEC', target: null }, { text: 'IPsec', target: null },
+    ],
+    explanation: 'Telnet → **SSH**, FTP → **SFTP** (or FTPS), HTTP → **HTTPS**, SNMPv1/v2c community strings → **SNMPv3** (authentication and encryption), LDAP → **LDAPS**. DNSSEC and IPsec are already secure protocols, so they stay in the bank.', refs: ['enterprise-infrastructure'] },
   // ---------- 1.0 General Security Concepts ----------
   { id: 'sx-c1', domain: 'concepts', stem: 'After a breach, the IT team restores the affected servers from backups and applies missing patches. Which control type do these actions represent?',
     choices: ['Preventive', 'Detective', 'Corrective', 'Deterrent'], answer: [2],
