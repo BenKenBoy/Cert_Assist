@@ -235,3 +235,34 @@ figure.diagram figcaption { font-size: .85rem; color: var(--muted); margin-top: 
 .loglines td:nth-child(2), .loglines td:nth-child(3) { white-space: nowrap; }
 /* Wide tables inside sim cards scroll horizontally instead of being clipped. */
 .sim .card { overflow-x: auto; }
+/* Chart tokens (dataviz reference palette: categorical slots 1–2, status critical) */
+:root { --viz-1: #257de0; --viz-2: #f47230; --viz-critical: #dc3c3d; --viz-grid: #e6e9ee; }
+:root[data-theme="dark"] { --viz-1: #338ced; --viz-2: #e76624; --viz-critical: #dc3c3d; --viz-grid: #2b3646; }
+.viz { position: relative; margin: 8px 0 14px; }
+.viz svg { width: 100%; height: auto; display: block; }
+.viz .axis { fill: var(--muted); font: 11px var(--sans); }
+.viz .grid { stroke: var(--viz-grid); stroke-width: 1; }
+.viz .lbl { font: 600 11px var(--sans); fill: var(--text); }
+.viz-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); margin-bottom: 4px; }
+.viz-legend .sw { display: inline-block; width: 16px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+.viz-tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); padding: 6px 10px; font-size: .78rem; line-height: 1.5; white-space: nowrap; display: none; }
+.viz-tip strong { font-variant-numeric: tabular-nums; }
+/* Phishing lab */
+.mail-wrap { display: grid; grid-template-columns: minmax(180px, 240px) 1fr; gap: 10px; }
+@media (max-width: 720px) { .mail-wrap { grid-template-columns: 1fr; } }
+.mail-list { display: flex; flex-direction: column; gap: 4px; }
+.mail-item { text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; cursor: pointer; color: var(--text); font: inherit; }
+.mail-item.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.mail-from { font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail-pane { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--surface); min-width: 0; }
+.mail-subject { font-weight: 700; font-size: 1.02rem; margin-bottom: 4px; }
+.mail-head { border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 8px; }
+.mail-raw { white-space: pre-wrap; word-break: break-all; font-size: .74rem; }
+.mail-link { color: var(--accent); text-decoration: underline; }
+.mail-href { color: var(--bad, #c0392b); word-break: break-all; }
+.mail-att { border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: .82rem; }
+.mail-qr { display: flex; gap: 12px; align-items: flex-start; margin: 8px 0; }
+.mail-qr svg { border: 1px solid var(--border); border-radius: 4px; flex: none; }
+.flag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2px 12px; margin-top: 4px; }
+.mail-item-top { display: flex; align-items: center; gap: 6px; }
+.mail-item-top .mail-from { flex: 1; min-width: 0; }

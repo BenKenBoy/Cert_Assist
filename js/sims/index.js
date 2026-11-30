@@ -21,6 +21,9 @@ export const SIMS = {
   'cloudfront-lab': () => import('./cloudfront-lab.js'),
   's3-policy': () => import('./s3-policy.js'),
   'segmentation-lab': () => import('./segmentation-lab.js'),
+  'asg-sim': () => import('./asg-sim.js'),
+  'kms-policy': () => import('./kms-policy.js'),
+  'phishing-lab': () => import('./phishing-lab.js'),
 };
 
 export async function mountSim(id, host, props, ctx) {

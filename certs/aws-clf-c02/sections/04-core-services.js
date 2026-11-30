@@ -29,6 +29,8 @@ export default {
           '**Amazon EC2 Auto Scaling** — adds/removes instances automatically to match demand (elasticity), and replaces unhealthy instances.',
           '**Elastic Load Balancing (ELB)** — distributes traffic across instances in multiple AZs. Types: **Application** (HTTP/HTTPS, layer 7), **Network** (TCP/UDP, extreme performance), **Gateway** (third-party appliances).',
         ] },
+        { type: 'p', text: '**Try it:** elasticity means paying for capacity only when demand needs it. Start with the smooth daily curve, turn on target tracking, and compare the average fleet size with a fixed fleet sized for the peak.' },
+        { type: 'sim', id: 'asg-sim', props: { scenario: 'daily' } },
         { type: 'h', text: 'Containers and serverless' },
         { type: 'table', head: ['Service', 'What it is'], rows: [
           ['**Amazon ECS**', 'AWS’s container orchestration service'],
