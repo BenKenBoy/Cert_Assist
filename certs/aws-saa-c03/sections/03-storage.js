@@ -30,6 +30,9 @@ export default {
           '**Presigned URLs** give time-limited access to a specific object using the signer’s permissions — ideal for letting users download/upload without AWS credentials.',
           '**S3 Access Points** simplify policies for shared datasets: one access point (with its own policy) per application or team.',
         ] },
+        { type: 'h', text: 'Lab: write bucket policies', level: 3 },
+        { type: 'p', text: 'Three common bucket-policy jobs: enforce HTTPS and SSE-KMS, share one prefix with another account, and lock a bucket to a single CloudFront distribution with Block Public Access on. Each test explains how the bucket policy, the caller’s identity policy and Block Public Access combined.' },
+        { type: 'sim', id: 's3-policy' },
         { type: 'h', text: 'Data protection' },
         { type: 'list', items: [
           '**Versioning** keeps every version of an object. A plain DELETE adds a **delete marker**; earlier versions remain recoverable. Once enabled, versioning can only be **suspended**, not disabled.',

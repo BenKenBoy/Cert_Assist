@@ -17,19 +17,29 @@ function ipInCidr(ip, cidr) {
   return (toInt(ip) & mask) === (toInt(base) & mask);
 }
 
+// Negated operators match when the key is absent from the request (as in real IAM evaluation),
+// which is what makes "Deny PutObject if StringNotEquals s3:x-amz-server-side-encryption aws:kms" work.
+const NEGATED = new Set(['StringNotEquals', 'StringNotLike', 'NotIpAddress', 'ArnNotEquals', 'ArnNotLike']);
+
 export function conditionMatches(cond, ctx) {
   if (!cond) return true;
   for (const [op, kv] of Object.entries(cond)) {
     for (const [k, expected] of Object.entries(kv)) {
       const actual = ctx[k];
-      if (actual === undefined) return false;
       const exp = arr(expected).map(String);
+      if (op === 'Null') {
+        // "Null": { key: "true" } matches when the key is absent; "false" when present.
+        if ((actual === undefined) !== (exp[0].toLowerCase() === 'true')) return false;
+        continue;
+      }
+      if (actual === undefined) { if (NEGATED.has(op)) continue; return false; }
       const a = String(actual);
       let ok;
       switch (op) {
-        case 'StringEquals': ok = exp.includes(a); break;
-        case 'StringNotEquals': ok = !exp.includes(a); break;
-        case 'StringLike': ok = exp.some((e) => wildcardToRegExp(e).test(a)); break;
+        case 'StringEquals': case 'ArnEquals': ok = exp.includes(a); break;
+        case 'StringNotEquals': case 'ArnNotEquals': ok = !exp.includes(a); break;
+        case 'StringLike': case 'ArnLike': ok = exp.some((e) => wildcardToRegExp(e).test(a)); break;
+        case 'StringNotLike': case 'ArnNotLike': ok = !exp.some((e) => wildcardToRegExp(e).test(a)); break;
         case 'Bool': ok = exp.map((e) => e.toLowerCase()).includes(a.toLowerCase()); break;
         case 'IpAddress': ok = exp.some((e) => ipInCidr(a, e)); break;
         case 'NotIpAddress': ok = !exp.some((e) => ipInCidr(a, e)); break;

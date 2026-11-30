@@ -18,6 +18,9 @@ export const SIMS = {
   'route53-lab': () => import('./route53-lab.js'),
   'xacct-role': () => import('./xacct-role.js'),
   'ir-tabletop': () => import('./ir-tabletop.js'),
+  'cloudfront-lab': () => import('./cloudfront-lab.js'),
+  's3-policy': () => import('./s3-policy.js'),
+  'segmentation-lab': () => import('./segmentation-lab.js'),
 };
 
 export async function mountSim(id, host, props, ctx) {

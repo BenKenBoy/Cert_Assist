@@ -233,3 +233,5 @@ figure.diagram figcaption { font-size: .85rem; color: var(--muted); margin-top: 
 .loglines tr.fp td { background: var(--warn-soft); }
 .loglines td.mono { font-size: .76rem; }
 .loglines td:nth-child(2), .loglines td:nth-child(3) { white-space: nowrap; }
+/* Wide tables inside sim cards scroll horizontally instead of being clipped. */
+.sim .card { overflow-x: auto; }
