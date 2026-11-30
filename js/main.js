@@ -2,7 +2,7 @@
 
 import { h, clear } from './core/dom.js';
 import { route, resolve, link, parseHash, getLeaveGuard, setLeaveGuard } from './core/router.js';
-import { loadAll, getCert, sectionStatus, isSectionLocked, certStatus } from './core/registry.js';
+import { loadAll, getCert, sectionStatus, isSectionLocked, certStatus, syncCompletions } from './core/registry.js';
 import { getProgress, getSettings, setSettings } from './core/store.js';
 
 import { homeView } from './views/home.js';
@@ -87,13 +87,14 @@ async function render() {
   const match = resolve(location.hash);
   const { path } = parseHash();
   const cert = match?.params.certId ? getCert(match.params.certId) : null;
+  if (cert) syncCompletions(cert);
   renderTopnav(cert, path);
   renderSidebar(cert, match?.params || {});
   clear(app);
   if (!match) { app.append(notFound()); return; }
   if (match.params.certId && !cert) { app.append(notFound(`No certification "${match.params.certId}" is installed.`)); return; }
   try {
-    const out = await match.handler({ params: match.params, query: match.query, cert, rerender: render, refreshChrome: () => renderSidebar(cert, match.params) });
+    const out = await match.handler({ params: match.params, query: match.query, cert, rerender: render, refreshChrome: () => { syncCompletions(cert); renderSidebar(cert, match.params); } });
     if (out) app.append(out);
   } catch (e) {
     console.error(e);

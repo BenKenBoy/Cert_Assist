@@ -1,6 +1,7 @@
 import { h, md, clear, put } from '../core/dom.js';
 import { effectiveCards } from '../core/registry.js';
 import { getProgress, update, getSettings } from '../core/store.js';
+import { reportLink } from './report.js';
 import { buildQueue, review, previewInterval, GRADES, isNew } from '../core/srs.js';
 import { shuffle } from '../core/quiz-engine.js';
 import { link, navigate } from '../core/router.js';
@@ -78,7 +79,10 @@ function study(cert, sectionId, body, cram) {
     const labels = [['Again', GRADES.AGAIN, 'danger'], ['Hard', GRADES.HARD, ''], ['Good', GRADES.GOOD, 'primary'], ['Easy', GRADES.EASY, '']];
     const grades = h('div', { class: 'row grade-row', style: { visibility: 'hidden' } },
       labels.map(([l, g, cls], i) => h('button', { class: `btn ${cls}`, onclick: () => grade(g) }, `${i + 1} · ${l}`, cram ? null : h('span', { class: 'small muted' }, ` ${previewInterval(st, g)}`))));
-    put(stage, fc, grades);
+    const sec = cert._sections.get(card.sectionId)?.title;
+    put(stage, fc, grades, card.custom ? null : h('div', { class: 'small muted', style: { textAlign: 'center', marginTop: '10px' } },
+      card.stale ? [h('span', { class: 'badge warn' }, 'Original updated since you edited this card'), ' '] : null,
+      reportLink({ kind: 'flashcard', cert, id: card.id, text: card.front, where: sec, itemVersion: cert._fp?.cards[card.id] }, 'Report a problem with this card')));
     stage._keys = (e) => {
       if (e.target.matches('input, textarea, select')) return;
       if (e.key === ' ') { e.preventDefault(); flip(); }
@@ -120,6 +124,7 @@ function manage(cert, sectionId, body) {
       h('div', { class: 'row between' },
         h('div', { class: 'row small' },
           kind === 'custom' ? h('span', { class: 'badge accent' }, 'Yours') : edit ? h('span', { class: 'badge warn' }, 'Edited') : h('span', { class: 'badge' }, 'Built-in'),
+          edit?.stale ? h('span', { class: 'badge bad', title: 'The built-in card changed after you edited it. Reset to see the new version, or save your edit again to keep yours.' }, 'Original updated') : null,
           hidden.has(card.id) ? h('span', { class: 'badge bad' }, 'Hidden') : null,
           h('span', { class: 'muted' }, cert._sections.get(card.sectionId)?.title || '')),
         h('div', { class: 'row' },
@@ -128,7 +133,8 @@ function manage(cert, sectionId, body) {
           kind === 'builtin' ? h('button', { class: 'btn sm', onclick: () => { update(cert.id, (p) => { p.hiddenCards = hidden.has(card.id) ? p.hiddenCards.filter((x) => x !== card.id) : [...p.hiddenCards, card.id]; }); refresh(); } }, hidden.has(card.id) ? 'Unhide' : 'Hide') : null,
           kind === 'custom' ? h('button', { class: 'btn sm danger', onclick: () => { if (confirm('Delete this card?')) { update(cert.id, (p) => { p.customCards = p.customCards.filter((c) => c.id !== card.id); delete p.cards[card.id]; }); refresh(); } } }, 'Delete') : null)),
       md('div', shown.front, { style: { fontWeight: 600, marginTop: '6px' } }),
-      md('div', shown.back, { class: 'small muted' }));
+      md('div', shown.back, { class: 'small muted' }),
+      kind === 'builtin' ? h('div', { class: 'small', style: { marginTop: '6px' } }, reportLink({ kind: 'flashcard', cert, id: card.id, text: card.front, where: cert._sections.get(card.sectionId)?.title, itemVersion: cert._fp?.cards[card.id] })) : null);
     const wrap = h('div', { class: 'card' }, view);
     function startEdit() {
       const f = h('textarea', {}); f.value = shown.front;

@@ -2,7 +2,8 @@
 // A "cert package" is plain data (see docs/ADDING_A_CERTIFICATION.md) — the engine is cert-agnostic.
 
 import { CERTS } from '../../certs/index.js';
-import { getProgress, getSettings } from './store.js';
+import { getProgress, getSettings, getStoredProgress, replaceProgress, update } from './store.js';
+import { fingerprints, contentVersion, reconcile } from './content.js';
 
 const certs = new Map();
 
@@ -13,7 +14,21 @@ export async function loadAll() {
     const cert = index(r.value.default ?? r.value);
     certs.set(cert.id, cert);
   }
+  reconcileAll();
   return listCerts();
+}
+
+/** Bring saved progress in line with the installed content (renames, removals, edits). See content.js. */
+export function reconcileAll() {
+  for (const cert of certs.values()) {
+    try {
+      const stored = getStoredProgress(cert.id);
+      if (!stored || !Object.keys(stored).length) continue; // not started: nothing to migrate
+      const { progress, changed } = reconcile(cert, stored);
+      if (changed) replaceProgress(cert.id, progress);
+      syncCompletions(cert);
+    } catch (e) { console.error(`Could not reconcile progress for ${cert.id}`, e); }
+  }
 }
 
 function index(cert) {
@@ -33,6 +48,8 @@ function index(cert) {
     s.flashcards.forEach((f) => { f.sectionId = s.id; });
   });
   cert.examBank.forEach((q) => cert._questions.set(q.id, q));
+  cert._fp = fingerprints(cert);
+  cert._version = contentVersion(cert._fp);
   return cert;
 }
 
@@ -60,10 +77,20 @@ export function sectionStatus(cert, section, progress = getProgress(cert.id), se
   const quiz = progress.quizzes[section.id];
   const quizPassed = section.quiz.length === 0 || (quiz?.best ?? 0) >= settings.sectionPassPercent;
   const chaptersDone = read === section.chapters.length;
-  const complete = chaptersDone && quizPassed;
+  // Once a section has been complete it stays complete, so content added later never re-locks the course.
+  const everDone = !!progress.sectionsDone?.[section.id];
+  const complete = (chaptersDone && quizPassed) || everDone;
+  const newChapters = everDone ? section.chapters.filter((c) => !progress.chapters[c.id]).map((c) => c.id) : [];
   const steps = section.chapters.length + 1;
   const percent = Math.round(((read + (quizPassed ? 1 : 0)) / steps) * 100);
-  return { read, total: section.chapters.length, quiz, quizPassed, chaptersDone, complete, percent };
+  return { read, total: section.chapters.length, quiz, quizPassed, chaptersDone, complete, percent, newChapters };
+}
+
+/** Record sections that are complete now, so they stay complete if content is added later. */
+export function syncCompletions(cert) {
+  const progress = getProgress(cert.id), settings = getSettings();
+  const fresh = cert.sections.filter((s) => !progress.sectionsDone[s.id] && sectionStatus(cert, s, progress, settings).complete);
+  if (fresh.length) update(cert.id, (p) => { for (const s of fresh) p.sectionsDone[s.id] = Date.now(); });
 }
 
 export function isSectionLocked(cert, section, progress = getProgress(cert.id), settings = getSettings()) {

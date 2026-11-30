@@ -133,6 +133,24 @@ function validateCert(cert, label) {
   }
   for (const q of cert.examBank || []) checkQuestion(q, 'examBank');
 
+  // cert.renamed: { chapters|sections|cards|domains: { oldId: newId } } — lets saved progress follow renamed ids.
+  if (cert.renamed != null) {
+    const live = {
+      chapters: chapterIds,
+      sections: new Set(sections.map((s) => s.id)),
+      cards: new Set(sections.flatMap((s) => (s.flashcards || []).map((f) => f.id))),
+      domains,
+    };
+    for (const [kind, map] of Object.entries(cert.renamed)) {
+      if (!live[kind]) { err(`renamed.${kind}: unknown kind (use chapters, sections, cards or domains)`); continue; }
+      for (const [from, to] of Object.entries(map || {})) {
+        if (!live[kind].has(to)) err(`renamed.${kind}: "${from}" → "${to}" but "${to}" does not exist`);
+        if (live[kind].has(from)) err(`renamed.${kind}: "${from}" still exists — rename it or remove the entry`);
+        if (map[to]) err(`renamed.${kind}: chained rename ${from} → ${to} → ${map[to]}; point "${from}" straight at "${map[to]}"`);
+      }
+    }
+  }
+
   const pool = sections.reduce((n, s) => n + (s.quiz?.length || 0), 0) + (cert.examBank?.length || 0);
   if (cert.status === 'active') console.log(`  ${sections.length} sections · ${chapterIds.size} chapters · ${pool} exam-pool questions · ${sections.reduce((n, s) => n + (s.flashcards?.length || 0), 0)} flashcards`);
 }

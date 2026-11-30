@@ -31,7 +31,10 @@ export function sectionView({ cert, params }) {
     s.chapters.map((c, i) => h('a', { class: 'card link', href: link('cert', cert.id, 'chapter', c.id) },
       h('div', { class: 'row between' },
         h('strong', {}, `${s._index + 1}.${i + 1}  ${c.title}`),
-        progress.chapters[c.id] ? h('span', { class: 'badge good' }, '✓ Read') : h('span', { class: 'badge' }, `~${c.minutes || 10} min`)),
+        h('span', { class: 'row small' },
+          progress.updated[c.id] ? h('span', { class: 'badge warn' }, 'Updated') : null,
+          st.newChapters.includes(c.id) ? h('span', { class: 'badge accent' }, 'New') : null,
+          progress.chapters[c.id] ? h('span', { class: 'badge good' }, '✓ Read') : h('span', { class: 'badge' }, `~${c.minutes || 10} min`))),
       c.summary ? md('div', c.summary, { class: 'small muted' }) : null)),
 
     h('h2', {}, 'Practice & review'),

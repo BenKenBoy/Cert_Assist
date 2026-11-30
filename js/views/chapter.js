@@ -4,6 +4,7 @@ import { getProgress, update } from '../core/store.js';
 import { link, navigate } from '../core/router.js';
 import { renderBlocks } from '../render/blocks.js';
 import { lockedNotice } from './section.js';
+import { reportLink } from './report.js';
 
 export function chapterView({ cert, params, refreshChrome }) {
   const c = cert._chapters.get(params.chapterId);
@@ -17,6 +18,9 @@ export function chapterView({ cert, params, refreshChrome }) {
     setSimState: (k, v) => update(cert.id, (p) => { p.sims[k] = v; }),
   };
   const done = () => !!getProgress(cert.id).chapters[c.id];
+  // Content changed since the learner completed this chapter: say so once, then clear the flag.
+  const updatedAt = getProgress(cert.id).updated[c.id];
+  if (updatedAt) update(cert.id, (p) => { delete p.updated[c.id]; });
 
   // Linear "next" through the section, then to the quiz.
   const nextChapter = s.chapters[c._index + 1];
@@ -33,12 +37,15 @@ export function chapterView({ cert, params, refreshChrome }) {
     h('h1', {}, c.title),
     h('div', { class: 'row small' }, status, (c.domains || []).map((d) => h('span', { class: 'badge accent' }, domainName(cert, d)))),
     c.summary ? md('p', c.summary, { class: 'muted' }) : null,
+    updatedAt ? h('div', { class: 'callout note' }, h('div', { class: 'callout-title' }, 'Updated since you completed it'), 'This chapter’s content was revised after you marked it complete. It’s still counted as complete — a quick re-read is worthwhile.') : null,
     renderBlocks(c.blocks || [], ctx),
+    h('p', { class: 'small muted no-print' }, 'Spotted a mistake or something out of date? ',
+      reportLink({ kind: 'chapter', cert, id: c.id, text: c.title, where: `Section ${s._index + 1}: ${s.title}`, itemVersion: cert._fp?.chapters[c.id] })),
     h('hr'),
     h('div', { class: 'row between no-print' },
       prevChapter ? h('a', { class: 'btn', href: link('cert', cert.id, 'chapter', prevChapter.id) }, `← ${prevChapter.title}`) : h('span'),
       h('div', { class: 'row' },
-        h('button', { class: 'btn', onclick: () => { update(cert.id, (p) => { if (p.chapters[c.id]) delete p.chapters[c.id]; else p.chapters[c.id] = Date.now(); }); paint(); refreshChrome(); } }, 'Toggle complete'),
+        h('button', { class: 'btn', onclick: () => { update(cert.id, (p) => { if (p.chapters[c.id]) { delete p.chapters[c.id]; delete p.sectionsDone[s.id]; } else p.chapters[c.id] = Date.now(); }); paint(); refreshChrome(); } }, 'Toggle complete'),
         h('button', { class: 'btn primary', onclick: () => { update(cert.id, (p) => { p.chapters[c.id] ||= Date.now(); }); navigate(nextHref.slice(1)); } }, `Mark complete · ${nextLabel}`))),
   );
 }

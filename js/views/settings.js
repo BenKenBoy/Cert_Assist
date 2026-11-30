@@ -1,6 +1,6 @@
 import { h } from '../core/dom.js';
 import { getSettings, setSettings, exportAll, importAll, resetProgress } from '../core/store.js';
-import { listCerts } from '../core/registry.js';
+import { listCerts, reconcileAll } from '../core/registry.js';
 
 export function settingsView({ rerender }) {
   const s = getSettings();
@@ -10,7 +10,7 @@ export function settingsView({ rerender }) {
 
   const fileInput = h('input', { type: 'file', accept: 'application/json', style: { display: 'none' }, onchange: async (e) => {
     const f = e.target.files[0]; if (!f) return;
-    try { importAll(JSON.parse(await f.text())); alert('Progress imported.'); rerender(); }
+    try { importAll(JSON.parse(await f.text())); reconcileAll(); alert('Progress imported.'); rerender(); }
     catch (err) { alert(`Import failed: ${err.message}`); }
   } });
 

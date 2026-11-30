@@ -175,7 +175,28 @@ Reuse existing sims where they fit (`s3-console`, `iam-policy`, `vpc-builder`, `
 
 `ctx` provides `cert`, `getSimState(key)` and `setSimState(key, value)` for persistence.
 
-## 5. Checklist before committing
+## 5. Editing content without breaking learners' progress
+
+Progress is stored in each learner's browser, keyed by ids, so ids are the contract:
+
+- **Change text freely.** Each chapter, question and flashcard has an automatic fingerprint, and the course's content version (shown on its dashboard) changes with them — there is nothing to bump by hand. Learners who completed a chapter you changed see it marked **Updated**; flashcards they had edited are marked **Original updated** so they can reset to your fix.
+- **Add chapters, questions and cards freely.** Sections a learner already completed stay complete (and later sections stay unlocked); new chapters in them are marked **New**.
+- **Renaming an id?** Add it to `cert.renamed` so completions, quiz scores, flashcard schedules, edits and exam-history domain scores move with it:
+
+```js
+renamed: {
+  chapters: { 'old-chapter-id': 'new-chapter-id' },
+  sections: { 'old-section-id': 'new-section-id' },
+  cards: { 'old-card-id': 'new-card-id' },
+  domains: { 'old-domain-id': 'new-domain-id' },
+},
+```
+
+  Keep entries indefinitely (they're cheap) and point old ids straight at the newest id; `npm run validate` rejects mappings whose target doesn't exist, whose source still exists, or that chain. Question ids need no mapping — no progress is stored per question.
+- **Removing something?** The learner's progress for it is archived, not deleted, and comes back if the id (or a `renamed` mapping to it) reappears. Custom flashcards in a removed section move to the first section.
+- Before publishing, tell learners what changed in the commit message or release notes; the app shows a one-time summary ("2 chapters revised, 5 questions added…").
+
+## 6. Checklist before committing
 
 - [ ] `npm run check` passes (0 errors; read the warnings)
 - [ ] Domain weights sum to 100 and match the official exam objectives

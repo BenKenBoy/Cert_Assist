@@ -50,6 +50,8 @@ Each line of the Design section above, and where it lives in the code:
 | Flashcards with add / rewrite | ✅ | Spaced repetition (SM-2 style), cram mode, add your own cards, edit built-in cards (saved as overrides, resettable), hide cards |
 | Sample exam when all sections complete | ✅ | Unlocks when every section is complete (early-unlock toggle in Settings). Weighted by official domain %, optional timer at real-exam pace, flag & navigate, auto-submit on timeout |
 | Answer breakdowns with references | ✅ | Per-question explanations, per-domain scores, approximate scaled score, "review these chapters" list built from missed questions, attempt history |
+| Report an issue | ✅ | `js/core/report.js` — every question (after it's answered), chapter, flashcard and course dashboard has a **⚑ Report an issue** link that opens GitHub's new-issue page in a new tab, pre-filled with the item id, its text, the learner's answer (for questions), the content version and the page. Nothing is sent by the app: the learner reviews and submits the issue on GitHub themselves, so the site stays fully static. Set `ISSUES_URL` to `null` to hide the links (e.g. in a fork). |
+| Progress survives content edits | ✅ | `js/core/content.js` — each chapter, question and flashcard has an automatic fingerprint; a course's **content version** is a fingerprint of all of them (shown on the dashboard). On load, saved progress is reconciled with the installed content: ids listed in `cert.renamed` carry completions, quiz scores, flashcard schedules and edits to their new ids; progress for removed items is archived (and restored if they return); completed sections stay complete when chapters are added, so later sections never re-lock; completed chapters that changed are marked **Updated**; personal flashcard edits whose original changed are marked **Original updated**; a one-time dashboard notice summarises what changed. |
 
 ## Certifications
 
@@ -83,6 +85,8 @@ js/
   core/                 cert-agnostic engine (no DOM in the pure modules → unit-testable)
     registry.js         loads cert packages, builds indexes, progress/gating rules
     store.js            localStorage persistence, namespaced per cert; export/import
+    content.js          content fingerprints/versions + reconciling saved progress after edits (pure)
+    report.js           pre-filled GitHub "report an issue" links (pure)
     router.js           hash router + navigation guard
     srs.js              spaced-repetition scheduler (pure)
     quiz-engine.js      grading (incl. PBQ partial credit), shuffling, weighted exam assembly (pure)
@@ -106,7 +110,7 @@ docs/                   ADDING_A_CERTIFICATION.md
 2. **Content is data, validated.** `npm run validate` catches broken references, bad answer indexes, unknown block types and domain-weight errors before they reach a learner.
 3. **Sims are shared.** A simulation is registered once in `js/sims/index.js` and embedded by any cert (`{ type: 'sim', id: 'iam-policy' }`). Keep the behaviour model in a pure module (e.g. `s3-model.js`) so it can be unit-tested.
 4. **Zero dependencies, static hosting.** Vanilla ES modules; no build step to rot.
-5. **Learner data stays local.** Progress is in the browser's localStorage (`certassist:*` keys); Settings → Export/Import moves it between devices.
+5. **Learner data stays local.** Progress is in the browser's localStorage (`certassist:*` keys); Settings → Export/Import moves it between devices. Issue reports are written and submitted by the learner on GitHub; the app sends nothing.
 
 ## Adding a certification
 
@@ -116,6 +120,8 @@ See **[docs/ADDING_A_CERTIFICATION.md](docs/ADDING_A_CERTIFICATION.md)** for the
 2. Write sections in order, from introductory to advanced: chapters (blocks), quiz, cheat sheet, flashcards. Every quiz question needs `refs` to the chapters that teach it.
 3. Register it in `certs/index.js`.
 4. `npm run check`.
+
+When editing an existing course, renaming or removing ids is safe: add old → new ids to `cert.renamed` (see the docs) and saved progress follows.
 
 ## Roadmap
 
@@ -131,6 +137,6 @@ See **[docs/ADDING_A_CERTIFICATION.md](docs/ADDING_A_CERTIFICATION.md)** for the
 - [ ] More sims: API Gateway throttling & caching lab, AWS Backup plan designer, Security+ digital forensics chain-of-custody lab
 - [x] Performance-based question type (drag-and-drop / ordering) for CompTIA-style exams
 - [x] More performance-based formats: fill-in-the-blank config (e.g. firewall rule fields) and hotspot/click-on-diagram
-- [ ] Per-question "report an issue" + content versioning so saved progress survives content edits
+- [x] Per-question "report an issue" + content versioning so saved progress survives content edits
 - [ ] Optional sync backend (swap `js/core/store.js`)
 - [ ] Study streaks / daily goals on the dashboard

@@ -4,6 +4,8 @@ import { h, md, inline } from '../core/dom.js';
 import { isCorrect, credit, qType, hasAnswer, pbqParts } from '../core/quiz-engine.js';
 import { renderOrder, renderMatch, renderFill, renderHotspot } from './pbq.js';
 import { link } from '../core/router.js';
+import { describeSelection } from '../core/report.js';
+import { reportLink } from './report.js';
 
 const NUM_WORDS = ['', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'];
 
@@ -50,14 +52,16 @@ export function renderQuestion({ cert, item, selected = [], onChange, reveal = f
       h('span', { html: inline(q.stem) }),
       multi && !/choose/i.test(q.stem) ? h('span', { class: 'muted' }, ` (Choose ${NUM_WORDS[q.answer.length] || q.answer.length}.)`) : null),
     h('div', { class: 'choices' }, choices),
-    reveal ? explain(cert, q, h('span', { class: `badge ${ok ? 'good' : 'bad'}` }, ok ? 'Correct' : selected.length ? 'Incorrect' : 'Unanswered')) : null,
+    reveal ? explain(cert, q, h('span', { class: `badge ${ok ? 'good' : 'bad'}` }, ok ? 'Correct' : selected.length ? 'Incorrect' : 'Unanswered'), describeSelection(q, order, selected)) : null,
   );
 }
 
-function explain(cert, q, badge) {
+function explain(cert, q, badge, answerLine = null) {
   const refs = (q.refs || []).map((id) => cert._chapters.get(id)).filter(Boolean);
+  const where = [q._section ? cert._sections.get(q._section)?.title : 'Exam bank', q.domain ? cert.domains.find((d) => d.id === q.domain)?.name : null].filter(Boolean).join(' · ');
   return h('div', { class: 'explain' },
-    h('div', {}, badge),
+    h('div', { class: 'row between' }, badge,
+      reportLink({ kind: 'question', cert, id: q.id, text: q.stem, where, itemVersion: cert._fp?.questions[q.id], extra: answerLine ? [answerLine] : [] })),
     md('div', q.explanation, { style: { marginTop: '6px' } }),
     refs.length ? h('div', { class: 'refs' }, 'Review: ', refs.map((c, i) => [i ? ' · ' : '', h('a', { href: link('cert', cert.id, 'chapter', c.id) }, `${c._section.title} › ${c.title}`)])) : null);
 }

@@ -173,6 +173,8 @@ figure.diagram figcaption { font-size: .85rem; color: var(--muted); margin-top: 
 .choice.locked { cursor: default; }
 .explain { margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: var(--surface-2); font-size: .92rem; }
 .explain .refs { margin-top: 6px; font-size: .85rem; }
+.report-link { font-size: .82rem; color: var(--muted); text-decoration: none; white-space: nowrap; }
+.report-link:hover, .report-link:focus-visible { color: var(--accent); text-decoration: underline; }
 .timer { font-family: var(--mono); font-size: 1.1rem; font-weight: 700; padding: 4px 12px; border-radius: 8px; background: var(--surface-2); }
 .timer.low { color: var(--bad); background: var(--bad-soft); }
 .qnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }

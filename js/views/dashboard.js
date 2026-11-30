@@ -1,6 +1,8 @@
 import { h, md, progressBar, pct } from '../core/dom.js';
 import { sectionStatus, isSectionLocked, certStatus, effectiveCards, domainName } from '../core/registry.js';
-import { getProgress, getSettings } from '../core/store.js';
+import { getProgress, getSettings, update } from '../core/store.js';
+import { describeNotice } from '../core/content.js';
+import { reportLink } from './report.js';
 import { buildQueue } from '../core/srs.js';
 import { link } from '../core/router.js';
 
@@ -25,10 +27,24 @@ export function dashboardView({ cert }) {
   }
   if (!next && st.examUnlocked) next = { href: link('cert', cert.id, 'exam'), label: 'Sit the sample exam', sub: 'All sections complete' };
 
+  // One-time summary of content changes since the learner's last visit (see core/content.js).
+  const n = progress.contentNotice;
+  const newChapters = cert.sections.flatMap((s) => sectionStatus(cert, s, progress, settings).newChapters.map((id) => cert._chapters.get(id)));
+  const updatedChapters = Object.keys(progress.updated).map((id) => cert._chapters.get(id)).filter(Boolean);
+  const chapterLinks = (list) => list.map((c, i) => [i ? ', ' : '', h('a', { href: link('cert', cert.id, 'chapter', c.id) }, c.title)]);
+  const notice = n || newChapters.length || updatedChapters.length ? h('div', { class: 'callout note' },
+    h('div', { class: 'callout-title' }, 'Course content updated'),
+    n ? h('p', {}, `Since your last visit: ${describeNotice(n) || 'minor edits'}. Your progress was kept.`) : null,
+    updatedChapters.length ? h('p', {}, 'Revised after you completed them: ', chapterLinks(updatedChapters), '.') : null,
+    newChapters.length ? h('p', {}, 'New in sections you’ve already completed: ', chapterLinks(newChapters), '.') : null,
+    n?.staleEdits?.length ? h('p', {}, `${n.staleEdits.length} built-in flashcard${n.staleEdits.length === 1 ? '' : 's'} you edited changed — see `, h('a', { href: `${link('cert', cert.id, 'flashcards')}?mode=manage` }, 'Flashcards › Manage'), '.') : null,
+    n ? h('button', { class: 'btn sm', onclick: (e) => { update(cert.id, (p) => { delete p.contentNotice; }); e.target.closest('.callout').remove(); } }, 'Dismiss') : null) : null;
+
   return h('div', {},
     h('div', { class: 'eyebrow' }, `${cert.vendor} · ${cert.code}`),
     h('h1', {}, cert.title),
     md('p', cert.description, { class: 'muted' }),
+    notice,
 
     h('div', { class: 'grid' },
       h('div', { class: 'card' }, h('div', { class: 'small muted' }, 'Overall progress'), h('div', { class: 'score-big' }, `${st.percent}%`), progressBar(st.percent), h('div', { class: 'small muted', style: { marginTop: '6px' } }, `${st.sectionsComplete} of ${st.sectionsTotal} sections complete`)),
@@ -78,5 +94,6 @@ export function dashboardView({ cert }) {
         progressBar(ss.percent, ss.complete ? 'good' : ''));
     }),
     settings.strictMode ? h('p', { class: 'small muted' }, 'Strict mode is on: each section unlocks after the previous one is complete. You can change this in ', h('a', { href: '#/settings' }, 'Settings'), '.') : null,
+    h('p', { class: 'small muted', style: { marginTop: '24px' } }, `Content version ${cert._version}. `, reportLink({ kind: 'cert', cert, text: 'General feedback' }, 'Suggest a topic or report a problem')),
   );
 }
