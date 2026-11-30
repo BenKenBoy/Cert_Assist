@@ -33,6 +33,7 @@ export const SIMS = {
   'lambda-lab': () => import('./lambda-lab.js'),
   'storage-lab': () => import('./storage-lab.js'),
   'wifi-lab': () => import('./wifi-lab.js'),
+  'uc-grants': () => import('./uc-grants.js'),
 };
 
 export async function mountSim(id, host, props, ctx) {

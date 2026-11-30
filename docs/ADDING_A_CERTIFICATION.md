@@ -27,7 +27,7 @@ Run `npm run validate` after every editing session.
 | `id` | ✓ | Lowercase/digits/hyphens. Also namespaces saved progress, so **don't rename it** after people start studying. |
 | `code`, `vendor`, `title`, `description` | ✓ | Shown on the home page, dashboard and nav. |
 | `status` | ✓ | `'active'` or `'planned'` (planned = roadmap card, not clickable). |
-| `exam` | | `{ questions, questionsNote?, minutes, passingScore?, scale?: [lo, hi], passPercent, format?, guideUrl?, pbqFirst? }`. `minutes / questions` sets the timed sample exam's pace; `passPercent` is the raw % treated as a pass. |
+| `exam` | | `{ questions, questionsNote?, minutes, passingScore?, scale?: [lo, hi], passingNote?, passPercent, format?, guideUrl?, pbqFirst? }`. Use `passingNote` when the vendor doesn’t publish a passing score. `minutes / questions` sets the timed sample exam's pace; `passPercent` is the raw % treated as a pass. |
 | `domains` | ✓ (active) | `[{ id, name, weight }]`, weights summing to **100**. Used to weight the sample exam and break down results. |
 | `sections` | ✓ (active) | Ordered array: introductory first. With strict mode, each unlocks after the previous one is complete. |
 | `examBank` | | Extra exam-only questions. The exam pool = every section quiz question + `examBank`. |
@@ -166,7 +166,7 @@ Packages are plain ES modules, so related certifications can share data. For exa
 
 ## 4. Simulations
 
-Reuse existing sims where they fit (`s3-console`, `iam-policy`, `vpc-builder`, `ec2-launch`, `firewall-acl`, `hash-lab`, `risk-calculator`, `log-analysis`, `pki-chain`, `responsibility-sorter`, `route53-lab`, `xacct-role`, `ir-tabletop`, `cloudfront-lab`, `s3-policy`, `segmentation-lab`, `asg-sim`, `kms-policy`, `phishing-lab`, `ddb-lab`, `decouple-lab`, `vulnscan-lab`, `rds-lab`, `scp-lab`, `access-lab`, `lambda-lab`, `storage-lab`, `wifi-lab`). Pass `theme: 'generic'` to `simFrame` for non-AWS styling. To add one:
+Reuse existing sims where they fit (`s3-console`, `iam-policy`, `vpc-builder`, `ec2-launch`, `firewall-acl`, `hash-lab`, `risk-calculator`, `log-analysis`, `pki-chain`, `responsibility-sorter`, `route53-lab`, `xacct-role`, `ir-tabletop`, `cloudfront-lab`, `s3-policy`, `segmentation-lab`, `asg-sim`, `kms-policy`, `phishing-lab`, `ddb-lab`, `decouple-lab`, `vulnscan-lab`, `rds-lab`, `scp-lab`, `access-lab`, `lambda-lab`, `storage-lab`, `wifi-lab`, `uc-grants`). Pass `theme: 'generic'` to `simFrame` for non-AWS styling. To add one:
 
 1. Put the behaviour in a pure module (`js/sims/<name>-model.js`), with no DOM, and unit-test it in `tests/`.
 2. Build the UI module exporting `mount(host, props, ctx)`. Keep buttons out of any area that re-renders when a text or number field changes — a field's change event fires on blur, and rebuilding the DOM then would swallow the click that caused the blur. Use `simFrame`, `simLog` and `challenges` from `js/sims/index.js` for consistent chrome, an event log and a persisted challenge checklist.

@@ -367,3 +367,9 @@ tr.muted-row td { opacity: .6; }
 .hs-node.wrong rect { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 3; }
 .hs-node.missed rect { stroke: var(--good); stroke-width: 3; stroke-dasharray: 6 4; }
 .hs-mark { font: 700 13px var(--sans); fill: var(--text); }
+/* Unity Catalog lab */
+.uc-grants { display: flex; flex-direction: column; gap: 4px; }
+.uc-grant code { font-size: .8rem; }
+.uc-opts { display: grid; gap: 6px; margin-top: 6px; }
+.uc-opt { display: flex; gap: 8px; align-items: flex-start; }
+.uc-opt pre { margin: 0; flex: 1; font-size: .76rem; padding: 6px 8px; }

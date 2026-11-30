@@ -46,7 +46,7 @@ export function dashboardView({ cert }) {
       h('table', { class: 'data' }, h('tbody', {},
         cert.exam.questions ? h('tr', {}, h('th', {}, 'Questions'), h('td', {}, cert.exam.questionsNote || String(cert.exam.questions))) : null,
         cert.exam.minutes ? h('tr', {}, h('th', {}, 'Time'), h('td', {}, `${cert.exam.minutes} minutes`)) : null,
-        cert.exam.passingScore ? h('tr', {}, h('th', {}, 'Passing score'), h('td', {}, `${cert.exam.passingScore} (scaled ${cert.exam.scale?.join('–')})`)) : null,
+        cert.exam.passingScore ? h('tr', {}, h('th', {}, 'Passing score'), h('td', {}, `${cert.exam.passingScore} (scaled ${cert.exam.scale?.join('–')})`)) : cert.exam.passingNote ? h('tr', {}, h('th', {}, 'Passing score'), h('td', {}, cert.exam.passingNote)) : null,
         cert.exam.format ? h('tr', {}, h('th', {}, 'Format'), md('td', cert.exam.format)) : null,
         cert.exam.guideUrl ? h('tr', {}, h('th', {}, 'Official guide'), h('td', {}, h('a', { href: cert.exam.guideUrl, target: '_blank', rel: 'noopener' }, 'Exam guide ↗'))) : null,
       )),
