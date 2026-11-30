@@ -10,4 +10,5 @@ export const CERTS = [
   () => import('./aws-saa-c03/cert.js'),
   () => import('./security-plus/cert.js'),
   () => import('./databricks-de-associate/cert.js'),
+  () => import('./databricks-da-associate/cert.js'),
 ];
