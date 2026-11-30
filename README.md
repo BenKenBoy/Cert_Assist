@@ -43,7 +43,7 @@ Each line of the Design section above, and where it lives in the code:
 | Subjects broken into sections, introductory → advanced | ✅ | `certs/<id>/sections/*.js`, ordered in `cert.js` |
 | Segmented, regimented progression | ✅ | **Strict mode** (default on): a section unlocks only after every chapter is read and the section quiz is passed (pass mark configurable, default 80%). Dashboard shows "Up next". |
 | Concise chapters with interactive diagrams, pages, Q&As | ✅ | Content blocks rendered by `js/render/blocks.js`; declarative clickable SVG diagrams in `js/render/diagram.js`; collapsible `qa` self-checks |
-| In-browser recreations of IT environments | ✅ | `js/sims/` — AWS: **S3 console** (buckets, naming rules, versioning, delete markers, Block Public Access, lifecycle + time machine), **IAM policy simulator**, **VPC builder** (route tables, IGW, NAT, S3 gateway endpoint, chained security groups, with reachability explanations) and **EC2 launch wizard** (three scenarios graded on AMI/architecture, instance family, network, storage, IAM role, IMDSv2, purchasing). Security+: **firewall ACL lab** (performance-based-question style scenarios), **hashing lab** (avalanche effect, salting), **risk calculator** (SLE/ALE, control cost-benefit), **log-analysis lab** (flag indicators in Windows, web and DNS logs, then answer analyst questions) and **certificate-chain builder** (validate like a browser, diagnose expired, mismatched, revoked and untrusted chains). Every sim has a challenge checklist that saves your progress. |
+| In-browser recreations of IT environments | ✅ | `js/sims/` — AWS: **S3 console** (buckets, naming rules, versioning, delete markers, Block Public Access, lifecycle + time machine), **IAM policy simulator**, **VPC builder** (route tables, IGW, NAT, S3 gateway endpoint, chained security groups, with reachability explanations) and **EC2 launch wizard** (three scenarios graded on AMI/architecture, instance family, network, storage, IAM role, IMDSv2, purchasing). Cloud Practitioner: **shared-responsibility sorter** (assign tasks to AWS, customer or shared for EC2, RDS and serverless). Security+: **firewall ACL lab** (performance-based-question style scenarios), **hashing lab** (avalanche effect, salting), **risk calculator** (SLE/ALE, control cost-benefit), **log-analysis lab** (flag indicators in Windows, web and DNS logs, then answer analyst questions) and **certificate-chain builder** (validate like a browser, diagnose expired, mismatched, revoked and untrusted chains). Every sim has a challenge checklist that saves your progress. |
 | End-of-section quizzes | ✅ | `js/views/quiz.js` — shuffled questions and choices, single/multi-select, explanations + links back to chapters |
 | Cheat sheets | ✅ | Per section or all-in-one, print / save-as-PDF friendly |
 | Flashcards with add / rewrite | ✅ | Spaced repetition (SM-2 style), cram mode, add your own cards, edit built-in cards (saved as overrides, resettable), hide cards |
@@ -54,10 +54,13 @@ Each line of the Design section above, and where it lives in the code:
 
 | Certification | Status | Content |
 |---|---|---|
+| AWS Certified Cloud Practitioner (CLF-C02) | **Active** | 6 sections · 18 chapters · 4 sims (new: shared-responsibility sorter; reuses IAM, S3 and EC2 labs) · 6 diagrams · 68 exam-pool questions · 60 flashcards. Billing content covers both the current (post-2025) Free Tier and Support plans and the legacy terms the exam was written with. |
 | AWS Certified Solutions Architect – Associate (SAA-C03) | **Active** | 6 sections · 17 chapters · 4 sims · 6 diagrams · 67 exam-pool questions · 61 flashcards |
 | CompTIA Security+ V8 (SY0-801) | **Active** | 6 sections · 23 chapters (all 27 official objectives, including the new AI-risk objective) · 5 labs · 5 diagrams · 80 exam-pool questions · 68 flashcards |
 
-AWS domain weights (Secure 30% · Resilient 26% · High-Performing 24% · Cost-Optimized 20%) and exam facts come from the [official SAA-C03 exam guide](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html).
+Cloud Practitioner domains (Cloud Concepts 24% · Security and Compliance 30% · Cloud Technology and Services 34% · Billing, Pricing, and Support 12%) and exam facts (65 questions, 90 minutes, 700 on a 100–1,000 scale) come from the [official CLF-C02 exam guide](https://docs.aws.amazon.com/aws-certification/latest/examguides/cloud-practitioner-02.html).
+
+Solutions Architect domain weights (Secure 30% · Resilient 26% · High-Performing 24% · Cost-Optimized 20%) and exam facts come from the [official SAA-C03 exam guide](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html).
 
 Security+ V8 domains (General Security Concepts 16% · Threats, Vulnerabilities, and Attacks 24% · Security Architecture 19% · Security Operations 27% · Security Program Management and Oversight 14%) and exam facts (max 90 questions, 90 minutes, 750 on a 100–900 scale, launched November 17, 2026) come from [CompTIA's Security+ V8 page](https://www.comptia.org/en-us/certifications/security/v8/). SY0-701 remains bookable in English until June 11, 2027.
 
@@ -111,6 +114,7 @@ See **[docs/ADDING_A_CERTIFICATION.md](docs/ADDING_A_CERTIFICATION.md)** for the
 
 - [x] Security+ SY0-801 content
 - [x] VPC builder, EC2 launch wizard, log-analysis lab, certificate-chain builder
+- [x] AWS Certified Cloud Practitioner (CLF-C02)
 - [ ] More sims: Route 53 routing-policy lab, IAM cross-account role builder, Security+ incident-response tabletop
 - [ ] Performance-based question type (drag-and-drop / ordering) for CompTIA-style exams
 - [ ] Per-question "report an issue" + content versioning so saved progress survives content edits

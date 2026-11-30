@@ -71,3 +71,17 @@ test('EC2: each scenario has a passing configuration and default fails', () => {
     assert.equal(E.grade({ ...E.defaultConfig(), ...patch }, id).passed, true, `${id} solution should pass`);
   }
 });
+
+import { RESPONSIBILITY_SETS, gradeSort } from '../js/sims/responsibility-model.js';
+
+test('responsibility sorter: perfect answers pass, one wrong fails, ids unique', () => {
+  const ids = new Set();
+  for (const set of Object.values(RESPONSIBILITY_SETS)) {
+    const perfect = Object.fromEntries(set.items.map((i) => [i.id, i.owner]));
+    assert.equal(gradeSort(set, perfect).pass, true);
+    const wrong = { ...perfect, [set.items[0].id]: set.items[0].owner === 'aws' ? 'customer' : 'aws' };
+    assert.equal(gradeSort(set, wrong).correct, set.items.length - 1);
+    for (const i of set.items) { assert.ok(!ids.has(i.id)); ids.add(i.id); assert.ok(['aws', 'customer', 'shared'].includes(i.owner)); }
+    assert.ok(set.items.some((i) => i.owner === 'shared'));
+  }
+});

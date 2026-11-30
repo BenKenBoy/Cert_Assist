@@ -122,9 +122,13 @@ flashcards: [{ id: 'net-f1', front: 'Question', back: 'Answer' }]
 
 Learners can edit these in the app; edits are stored as overrides keyed by `id`, so **keep ids stable**. Changing an id orphans the learner's edits and review history for that card.
 
+### Sharing content between packages
+
+Packages are plain ES modules, so related certifications can share data. For example, `certs/aws-clf-c02/diagrams.js` imports diagram specs from `certs/aws-saa-c03/diagrams.js`. Keep ids unique within each package.
+
 ## 4. Simulations
 
-Reuse existing sims where they fit (`s3-console`, `iam-policy`, `vpc-builder`, `ec2-launch`, `firewall-acl`, `hash-lab`, `risk-calculator`, `log-analysis`, `pki-chain`). Pass `theme: 'generic'` to `simFrame` for non-AWS styling. To add one:
+Reuse existing sims where they fit (`s3-console`, `iam-policy`, `vpc-builder`, `ec2-launch`, `firewall-acl`, `hash-lab`, `risk-calculator`, `log-analysis`, `pki-chain`, `responsibility-sorter`). Pass `theme: 'generic'` to `simFrame` for non-AWS styling. To add one:
 
 1. Put the behaviour in a pure module (`js/sims/<name>-model.js`), with no DOM, and unit-test it in `tests/`.
 2. Build the UI module exporting `mount(host, props, ctx)`. Use `simFrame`, `simLog` and `challenges` from `js/sims/index.js` for consistent chrome, an event log and a persisted challenge checklist.

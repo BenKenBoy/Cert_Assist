@@ -14,6 +14,7 @@ export const SIMS = {
   'ec2-launch': () => import('./ec2-launch.js'),
   'log-analysis': () => import('./log-analysis.js'),
   'pki-chain': () => import('./pki-chain.js'),
+  'responsibility-sorter': () => import('./responsibility-sorter.js'),
 };
 
 export async function mountSim(id, host, props, ctx) {
