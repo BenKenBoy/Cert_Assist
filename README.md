@@ -14,3 +14,96 @@ When relevant, in-browser recreations of IT environments (e.g. a section on S3 B
 Each section will have end-of-section quizzes, high-level summaries of critical information (cheat-sheets), and a tool with pre-existing flashcards, with the option to make more or rewrite existing flashcards (to aid in memorization).
 
 When all sections are complete a sample exam will be available, with option for timing and breakdowns of why an answer is right with references to the study material.
+
+---
+
+## Getting started
+
+Requires only [Node.js](https://nodejs.org) 18+ (no `npm install` — the project has **zero dependencies**).
+
+```bash
+npm start            # serve at http://localhost:5173
+npm run validate     # check all certification content for errors
+npm test             # unit tests (SRS scheduler, exam builder, sims) + content validation
+npm run check        # validate + test — run before every commit
+```
+
+The app is fully static, so it can be hosted on GitHub Pages, S3 static hosting or any web server as-is. (ES modules don't load from `file://`, which is why `npm start` runs a tiny local server.)
+
+## Design → implementation status
+
+Each line of the Design section above, and where it lives in the code:
+
+| Design requirement | Status | Implementation |
+|---|---|---|
+| Subjects broken into sections, introductory → advanced | ✅ | `certs/<id>/sections/*.js`, ordered in `cert.js` |
+| Segmented, regimented progression | ✅ | **Strict mode** (default on): a section unlocks only after every chapter is read and the section quiz is passed (pass mark configurable, default 80%). Dashboard shows "Up next". |
+| Concise chapters with interactive diagrams, pages, Q&As | ✅ | Content blocks rendered by `js/render/blocks.js`; declarative clickable SVG diagrams in `js/render/diagram.js`; collapsible `qa` self-checks |
+| In-browser recreations of IT environments | ✅ | `js/sims/` — **S3 console** (buckets, naming rules, versioning, delete markers, Block Public Access, lifecycle + time machine) and **IAM policy simulator**. Sims include challenge checklists that persist. |
+| End-of-section quizzes | ✅ | `js/views/quiz.js` — shuffled questions and choices, single/multi-select, explanations + links back to chapters |
+| Cheat sheets | ✅ | Per section or all-in-one, print / save-as-PDF friendly |
+| Flashcards with add / rewrite | ✅ | Spaced repetition (SM-2 style), cram mode, add your own cards, edit built-in cards (saved as overrides, resettable), hide cards |
+| Sample exam when all sections complete | ✅ | Unlocks when every section is complete (early-unlock toggle in Settings). Weighted by official domain %, optional timer at real-exam pace, flag & navigate, auto-submit on timeout |
+| Answer breakdowns with references | ✅ | Per-question explanations, per-domain scores, approximate scaled score, "review these chapters" list built from missed questions, attempt history |
+
+## Certifications
+
+| Certification | Status | Content |
+|---|---|---|
+| AWS Certified Solutions Architect – Associate (SAA-C03) | **Active** | 6 sections · 17 chapters · 2 sims · 6 diagrams · 67 exam-pool questions · 61 flashcards |
+| CompTIA Security+ | Planned (stub) | Pick the exam version first: SY0-701 (English retirement announced for June 2027) or SY0-801 (V8, launching late 2026). Confirm on comptia.org. |
+
+AWS domain weights (Secure 30% · Resilient 26% · High-Performing 24% · Cost-Optimized 20%) and exam facts come from the [official SAA-C03 exam guide](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html). Content is original study material, not exam dumps.
+
+## Architecture
+
+```
+index.html              app shell
+css/app.css             theme tokens (light/dark) + components
+js/
+  main.js               bootstrap, routes, top nav + sidebar
+  core/                 cert-agnostic engine (no DOM in the pure modules → unit-testable)
+    registry.js         loads cert packages, builds indexes, progress/gating rules
+    store.js            localStorage persistence, namespaced per cert; export/import
+    router.js           hash router + navigation guard
+    srs.js              spaced-repetition scheduler (pure)
+    quiz-engine.js      grading, shuffling, weighted exam assembly (pure)
+    dom.js              tiny h() helper + safe inline markdown
+  render/               content block + diagram renderers
+  sims/                 reusable environment simulations (pure models + UI)
+  views/                one module per screen
+certs/
+  index.js              list of installed cert packages
+  aws-saa-c03/          first cert package (data only)
+  security-plus/        planned stub
+  _template/            copy this to start a new cert
+scripts/                serve.mjs (dev server), validate.mjs (content linter)
+tests/                  node:test suites
+docs/                   ADDING_A_CERTIFICATION.md
+```
+
+**Guiding principles**
+
+1. **The engine never knows which certification it is running.** Everything cert-specific is plain data in `certs/<id>/`. A new certification should need *zero* engine changes.
+2. **Content is data, validated.** `npm run validate` catches broken references, bad answer indexes, unknown block types and domain-weight errors before they reach a learner.
+3. **Sims are shared.** A simulation is registered once in `js/sims/index.js` and embedded by any cert (`{ type: 'sim', id: 'iam-policy' }`). Keep the behaviour model in a pure module (e.g. `s3-model.js`) so it can be unit-tested.
+4. **Zero dependencies, static hosting.** Vanilla ES modules; no build step to rot.
+5. **Learner data stays local.** Progress is in the browser's localStorage (`certassist:*` keys); Settings → Export/Import moves it between devices.
+
+## Adding a certification
+
+See **[docs/ADDING_A_CERTIFICATION.md](docs/ADDING_A_CERTIFICATION.md)** for the full schema. In short:
+
+1. `cp -r certs/_template certs/<new-id>` and edit `cert.js` (id, exam facts, domains with weights summing to 100).
+2. Write sections in order, from introductory to advanced: chapters (blocks), quiz, cheat sheet, flashcards. Every quiz question needs `refs` to the chapters that teach it.
+3. Register it in `certs/index.js`.
+4. `npm run check`.
+
+## Roadmap
+
+- [ ] Security+ content (after the version decision)
+- [ ] More sims: VPC route-table/security-group builder, EC2 launch wizard, Security+ firewall rule lab
+- [ ] Performance-based question type (drag-and-drop / ordering) for CompTIA-style exams
+- [ ] Per-question "report an issue" + content versioning so saved progress survives content edits
+- [ ] Optional sync backend (swap `js/core/store.js`)
+- [ ] Study streaks / daily goals on the dashboard
