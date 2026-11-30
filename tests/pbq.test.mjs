@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { credit, isCorrect, hasAnswer, presentQuestion, score, buildExam, rng, isPbq } from '../js/core/quiz-engine.js';
+import { credit, isCorrect, hasAnswer, presentQuestion, score, buildExam, rng, isPbq, normalise, pbqParts } from '../js/core/quiz-engine.js';
 import { CERTS } from '../certs/index.js';
 
 const order = { id: 'o', type: 'order', domain: 'a', items: ['A', 'B', 'C', 'D'] };
@@ -53,9 +53,34 @@ test('content: every PBQ is solvable and its answer earns full credit', async ()
     const cert = (await load()).default;
     for (const q of [...cert.sections.flatMap((s) => s.quiz), ...(cert.examBank || [])].filter(isPbq)) {
       n++;
-      const perfect = q.type === 'order' ? q.items.map((_, i) => i) : q.items.map((it) => it.target ?? null);
+      const perfect = q.type === 'order' ? q.items.map((_, i) => i)
+        : q.type === 'match' ? q.items.map((it) => it.target ?? null)
+          : q.type === 'fill' ? q.blanks.map((b) => b.accept[0])
+            : [...q.answer];
       assert.equal(credit(q, perfect), 1, q.id);
     }
   }
-  assert.ok(n >= 10, `expected at least 10 PBQs, found ${n}`);
+  assert.ok(n >= 15, `expected at least 15 PBQs, found ${n}`);
+});
+
+const fill = { id: 'f', type: 'fill', domain: 'a', template: ['port {{0}} action {{1}}'], blanks: [{ accept: ['443'] }, { accept: ['-all', '- all'] }] };
+const hot = { id: 'h', type: 'hotspot', domain: 'a', answer: ['a', 'b'], diagram: { nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }] } };
+
+test('fill: normalised matching and partial credit', () => {
+  assert.equal(normalise('  -ALL '), '-all');
+  assert.equal(credit(fill, ['443', '-all']), 1);
+  assert.equal(credit(fill, [' 443 ', '- ALL']), 1);
+  assert.equal(credit(fill, ['443', '~all']), 0.5);
+  assert.equal(hasAnswer(fill, ['', '  ']), false);
+  assert.equal(hasAnswer(fill, ['', '22']), true);
+  assert.equal(pbqParts(fill), 2);
+});
+
+test('hotspot: wrong picks cancel right ones; selecting everything earns nothing', () => {
+  assert.equal(credit(hot, ['a', 'b']), 1);
+  assert.equal(credit(hot, ['b']), 0.5);
+  assert.equal(credit(hot, ['a', 'c']), 0);
+  assert.equal(credit(hot, ['a', 'b', 'c', 'd']), 0);
+  assert.equal(credit(hot, ['a', 'a']), 0.5);
+  assert.deepEqual(presentQuestion(hot).order, []);
 });

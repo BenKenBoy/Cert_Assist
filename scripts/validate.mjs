@@ -54,6 +54,26 @@ function validateCert(cert, label) {
       const used = new Set((q.items || []).map((it) => it.target).filter((t) => t != null));
       (q.targets || []).forEach((t, i) => { if (!used.has(i)) warn(`${p}: target "${t}" receives no items`); });
       if (new Set((q.items || []).map((it) => it.text)).size !== (q.items || []).length) err(`${p}: duplicate item text`);
+    } else if (type === 'fill') {
+      if (!Array.isArray(q.blanks) || !q.blanks.length) err(`${p}: fill-in questions need blanks`);
+      const refs = [];
+      if (q.table) for (const row of q.table.rows || []) for (const c of row) if (c && typeof c === 'object' && 'blank' in c) refs.push(c.blank);
+      if (q.template) for (const line of q.template) for (const m of String(line).matchAll(/\{\{(\d+)\}\}/g)) refs.push(+m[1]);
+      if (!q.table && !q.template) err(`${p}: fill-in questions need a table or a template`);
+      (q.blanks || []).forEach((b, i) => {
+        const n = refs.filter((r) => r === i).length;
+        if (n !== 1) err(`${p}: blank ${i} is referenced ${n} times (expected once)`);
+        if (!b.accept?.length) err(`${p}: blank ${i} has no accepted answers`);
+        if (b.options && !b.accept?.every((a) => b.options.includes(a))) err(`${p}: blank ${i} accepts a value that isn't one of its options`);
+      });
+      for (const r of refs) if (!q.blanks?.[r]) err(`${p}: placeholder for missing blank ${r}`);
+    } else if (type === 'hotspot') {
+      const ids = new Set((q.diagram?.nodes || []).map((n) => n.id));
+      if (ids.size < 3) err(`${p}: hotspot diagrams need at least 3 clickable nodes`);
+      if (!q.answer?.length) err(`${p}: hotspot questions need an answer`);
+      for (const a of q.answer || []) if (!ids.has(a)) err(`${p}: answer "${a}" is not a node id`);
+      for (const e of q.diagram?.edges || []) if (!ids.has(e.from) || !ids.has(e.to)) err(`${p}: edge ${e.from}→${e.to} references a missing node`);
+      if (q.answer?.length > 1 && !/choose|select/i.test(q.stem)) warn(`${p}: multi-answer hotspot stem should say how many to select`);
     } else if (type !== 'mcq') {
       err(`${p}: unknown question type "${type}"`);
     } else {

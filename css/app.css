@@ -338,3 +338,32 @@ tr.muted-row td { opacity: .6; }
 /* Wireless configurator */
 .wifi-sub { border-left: 3px solid var(--border); padding-left: 10px; display: grid; gap: 6px; }
 .wifi-toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+/* Fill-in-the-configuration and hotspot PBQs */
+.pbq-table-wrap { overflow-x: auto; }
+.pbq-fill-table td { vertical-align: middle; }
+.pbq-input { font: inherit; font-family: var(--mono); font-size: .85rem; padding: 3px 6px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent-soft); color: var(--text); }
+.pbq-template { font-family: var(--mono); font-size: .84rem; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
+.pbq-line { white-space: pre; min-height: 1.9em; display: flex; align-items: center; flex-wrap: nowrap; }
+.pbq-line .pbq-input { margin: 1px 2px; }
+.pbq-blank { display: inline-block; font-family: var(--mono); font-size: .84rem; padding: 2px 8px; border-radius: 6px; border: 1px solid; white-space: nowrap; }
+.pbq-blank.correct { border-color: var(--good); background: var(--good-soft); }
+.pbq-blank.incorrect { border-color: var(--bad); background: var(--bad-soft); }
+.pbq-expected { color: var(--good); font-weight: 600; }
+.hs-wrap { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 6px; overflow-x: auto; }
+.hs-svg { width: 100%; min-width: 520px; height: auto; display: block; }
+.hs-group { fill: none; stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.hs-group-label { fill: var(--muted); font: 600 12px var(--sans); }
+.hs-edge { stroke: var(--muted); stroke-width: 1.5; }
+.hs-text { fill: var(--muted); font: 11px var(--sans); }
+.hs-node rect { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+.hs-node .hs-label { fill: var(--text); font: 600 12.5px var(--sans); pointer-events: none; }
+.hs-node .hs-sub { fill: var(--muted); font: 11px var(--sans); pointer-events: none; }
+.hs-node[role="button"] { cursor: pointer; }
+.hs-node[role="button"]:hover rect, .hs-node:focus rect { stroke: var(--accent); }
+.hs-node:focus { outline: none; }
+.hs-node:focus-visible rect { stroke-width: 3; }
+.hs-node.selected rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3; }
+.hs-node.correct rect { fill: var(--good-soft); stroke: var(--good); stroke-width: 3; }
+.hs-node.wrong rect { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 3; }
+.hs-node.missed rect { stroke: var(--good); stroke-width: 3; stroke-dasharray: 6 4; }
+.hs-mark { font: 700 13px var(--sans); fill: var(--text); }

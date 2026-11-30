@@ -26,6 +26,9 @@ export function shuffle(arr, rand = Math.random) {
 //   order            { items: [text…] } in the correct order   response: [itemIdx…] in the learner's order
 //   match            { targets: [text…], items: [{ text, target }] }  (target null = distractor, leave unplaced)
 //                                                             response: [targetIdx|null per item]
+//   fill             { blanks: [{ accept: [..], options? }], table? | template? }  response: [string per blank]
+//   hotspot          { diagram: { size, groups?, edges?, nodes: [{ id, … }] }, answer: [nodeId…] }
+//                                                             response: [nodeId…] selected
 // Performance-based questions (order, match) earn partial credit.
 // ---------------------------------------------------------------------------------------------
 
@@ -39,7 +42,18 @@ export function expectedCount(q) { return q.answer.length; }
 export function hasAnswer(q, resp) {
   if (!Array.isArray(resp) || !resp.length) return false;
   if (qType(q) === 'match') return resp.some((t) => t != null);
+  if (qType(q) === 'fill') return resp.some((v) => v != null && String(v).trim() !== '');
   return true;
+}
+
+/** Normalise a typed answer: trim, lower-case, collapse whitespace. */
+export const normalise = (v) => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+export const blankCorrect = (b, v) => (b.accept || []).some((a) => normalise(a) === normalise(v));
+
+/** How many scoring parts a PBQ has (for "5/7 correct" style feedback). */
+export function pbqParts(q) {
+  const t = qType(q);
+  return t === 'fill' ? q.blanks.length : t === 'hotspot' ? q.answer.length : q.items?.length || 1;
 }
 
 /** Fraction of credit earned, 0–1. Multiple choice is all-or-nothing. */
@@ -52,6 +66,16 @@ export function credit(q, resp) {
   }
   if (t === 'match') {
     return q.items.filter((it, i) => (resp[i] ?? null) === (it.target ?? null)).length / q.items.length;
+  }
+  if (t === 'fill') {
+    return q.blanks.filter((b, i) => blankCorrect(b, resp[i])).length / q.blanks.length;
+  }
+  if (t === 'hotspot') {
+    // Each correct selection earns a share; each wrong selection cancels one (no credit for "select everything").
+    const want = new Set(q.answer);
+    const sel = [...new Set(resp)];
+    const hits = sel.filter((id) => want.has(id)).length, wrong = sel.length - hits;
+    return Math.max(0, hits - wrong) / q.answer.length;
   }
   if (resp.length !== q.answer.length) return 0;
   const want = new Set(q.answer);
@@ -77,6 +101,7 @@ export function presentQuestion(q, rand = Math.random) {
     return { q, order: o };
   }
   if (t === 'match') return { q, order: shuffle(q.items.map((_, i) => i), rand) };
+  if (t === 'fill' || t === 'hotspot') return { q, order: [] };
   const idx = q.choices.map((_, i) => i);
   return { q, order: q.shuffle === false ? idx : shuffle(idx, rand) };
 }

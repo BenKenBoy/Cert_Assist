@@ -177,6 +177,18 @@ export default {
     },
   ],
   quiz: [
+    { id: 'th-pbq2', type: 'hotspot', domain: 'threats', stem: 'Jordan received this email. Click the **THREE** parts that are red flags. (Choose THREE.)',
+      diagram: { size: [640, 380], groups: [{ x: 10, y: 10, w: 620, h: 360, label: 'Inbox message' }], nodes: [
+        { id: 'from', x: 20, y: 36, w: 600, h: 34, align: 'left', label: 'From: IT Service Desk <helpdesk@northw1nd.example>' },
+        { id: 'to', x: 20, y: 76, w: 600, h: 34, align: 'left', label: 'To: jsmith@northwind.example' },
+        { id: 'subject', x: 20, y: 116, w: 600, h: 34, align: 'left', label: 'Subject: Your password expires in 2 HOURS — act now' },
+        { id: 'greet', x: 20, y: 166, w: 600, h: 34, align: 'left', label: 'Hi Jordan,' },
+        { id: 'body', x: 20, y: 206, w: 600, h: 34, align: 'left', label: 'Your Northwind network password is due to be changed.' },
+        { id: 'link', x: 20, y: 246, w: 600, h: 48, align: 'left', label: 'Change it here: portal.northwind.example', sub: 'Hovering shows: https://northw1nd-login.example/reset?u=jsmith' },
+        { id: 'sig', x: 20, y: 310, w: 600, h: 34, align: 'left', label: 'IT Service Desk · extension 4400' },
+      ] },
+      answer: ['from', 'subject', 'link'],
+      explanation: 'The sender’s domain **northw1nd.example** swaps the letter L for the digit 1 (a lookalike domain). The subject uses **urgency** to rush the reader. The link text shows the real portal but **points to a different domain**. The personalised greeting, recipient and signature are normal.', refs: ['threat-actors-vectors'] },
     { id: 'th-pbq1', type: 'match', domain: 'threats', stem: 'Match each scenario to the social-engineering technique it describes.',
       targets: ['Vishing', 'Smishing', 'Business email compromise', 'Watering hole', 'Typosquatting', 'Pretexting'],
       items: [

@@ -3,6 +3,34 @@
 
 export default [
   // ---------- Performance-based questions ----------
+  { id: 'sx-pbq5', type: 'fill', domain: 'operations', stem: '**northwind.example** sends mail only from **203.0.113.0/24** and its email provider. Complete the DNS TXT records so receivers **hard-fail** any other sender, **reject** messages that fail DMARC, and send aggregate reports to **dmarc@northwind.example**.',
+    template: [
+      'northwind.example.         TXT  "v=spf1 ip4:{{0}} include:_spf.mailhost.example {{1}}"',
+      '_dmarc.northwind.example.  TXT  "v=DMARC1; p={{2}}; rua=mailto:{{3}}"',
+    ],
+    blanks: [
+      { label: 'SPF authorised network', accept: ['203.0.113.0/24'], width: 15, placeholder: 'x.x.x.x/nn' },
+      { label: 'SPF qualifier for everyone else', accept: ['-all'], width: 5, placeholder: '?all' },
+      { label: 'DMARC policy', options: ['none', 'quarantine', 'reject'], accept: ['reject'] },
+      { label: 'DMARC aggregate report address', accept: ['dmarc@northwind.example'], width: 24 },
+    ],
+    explanation: 'SPF lists the authorised network (**203.0.113.0/24**) and ends with **-all** (hard fail; `~all` is only a soft fail). DMARC **p=reject** tells receivers to refuse messages that fail alignment (`quarantine` sends them to spam; `none` only monitors), and **rua=** sets where aggregate reports go.', refs: ['secure-computing'] },
+  { id: 'sx-pbq6', type: 'hotspot', domain: 'architecture', stem: 'Every component in this design is duplicated except one. Click the **single point of failure**.',
+    diagram: { size: [800, 300], nodes: [
+      { id: 'ispA', x: 10, y: 60, w: 110, h: 44, label: 'ISP A' }, { id: 'ispB', x: 10, y: 196, w: 110, h: 44, label: 'ISP B' },
+      { id: 'r1', x: 170, y: 60, w: 120, h: 44, label: 'Edge router 1' }, { id: 'r2', x: 170, y: 196, w: 120, h: 44, label: 'Edge router 2' },
+      { id: 'fw', x: 340, y: 128, w: 110, h: 44, label: 'Firewall' },
+      { id: 'swA', x: 500, y: 60, w: 110, h: 44, label: 'Core switch A' }, { id: 'swB', x: 500, y: 196, w: 110, h: 44, label: 'Core switch B' },
+      { id: 'web1', x: 660, y: 20, w: 130, h: 40, label: 'Web server 1' }, { id: 'web2', x: 660, y: 90, w: 130, h: 40, label: 'Web server 2' },
+      { id: 'db1', x: 660, y: 170, w: 130, h: 40, label: 'DB primary' }, { id: 'db2', x: 660, y: 240, w: 130, h: 40, label: 'DB replica' },
+    ], edges: [
+      { from: 'ispA', to: 'r1' }, { from: 'ispB', to: 'r2' }, { from: 'r1', to: 'fw' }, { from: 'r2', to: 'fw' },
+      { from: 'fw', to: 'swA' }, { from: 'fw', to: 'swB' },
+      { from: 'swA', to: 'web1' }, { from: 'swA', to: 'web2' }, { from: 'swB', to: 'db1' }, { from: 'swB', to: 'db2' },
+      { from: 'swA', to: 'swB', dashed: true },
+    ] },
+    answer: ['fw'],
+    explanation: 'Two ISPs, two routers, two switches, two web servers and a database replica — but **one firewall**. If it fails, everything behind it is unreachable. Add a second firewall in an **active/passive or active/active** pair.', refs: ['resilience-recovery'] },
   { id: 'sx-pbq1', type: 'match', domain: 'concepts', stem: 'Drag each algorithm to its type.',
     targets: ['Symmetric encryption', 'Asymmetric cryptography', 'Hashing'],
     items: [

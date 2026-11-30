@@ -101,7 +101,7 @@ Tip: lay groups out first, then nodes, and check that edges don't cross unrelate
 
 #### Performance-based questions (CompTIA-style)
 
-Two extra types render as interactive questions in quizzes and the sample exam. They earn **partial credit** (the exam percentage counts fractions; "fully correct" counts only perfect answers). Drag-and-drop works with a mouse, by tapping an item and then its destination, or with the keyboard (Tab to an item, Enter, then "Place here"); ordering also has ↑ ↓ buttons.
+Four extra types render as interactive questions in quizzes and the sample exam: ordering, drag-and-drop, fill-in-the-configuration and hotspot. They earn **partial credit** (the exam percentage counts fractions; "fully correct" counts only perfect answers). Drag-and-drop works with a mouse, by tapping an item and then its destination, or with the keyboard (Tab to an item, Enter, then "Place here"); ordering also has ↑ ↓ buttons.
 
 ```js
 // Ordering — list the items in the CORRECT order; they are shuffled when shown (never starting solved).
@@ -116,9 +116,26 @@ Two extra types render as interactive questions in quizzes and the sample exam. 
   targets: ['Technical', 'Physical'],
   items: [{ text: 'Firewall ACL', target: 0 }, { text: 'Bollards', target: 1 }, { text: 'Coffee machine', target: null }],
   explanation: '…', refs: ['security-controls'] }
+// Fill in the configuration — a table (cells may be { blank: n }) or a template (lines with {{n}}).
+// A blank with `options` renders a dropdown; without, a text box (answers are trimmed, lower-cased and
+// whitespace-collapsed before comparing with `accept`). Credit = correct blanks ÷ blanks.
+{ id: 'fw-pbq1', type: 'fill', domain: 'architecture', stem: 'Complete the rule…',
+  table: { head: ['Source', 'Port', 'Action'], rows: [['Any', { blank: 0 }, { blank: 1 }]] },
+  blanks: [{ label: 'Port', options: ['22', '443'], accept: ['443'] }, { label: 'Action', options: ['Allow', 'Deny'], accept: ['Allow'] }],
+  explanation: '…', refs: ['enterprise-infrastructure'] }
+{ id: 'spf-pbq1', type: 'fill', domain: 'operations', stem: '…',
+  template: ['example.com TXT "v=spf1 ip4:203.0.113.0/24 {{0}}"'],
+  blanks: [{ label: 'SPF qualifier', accept: ['-all'], width: 5 }], explanation: '…', refs: ['secure-computing'] }
+
+// Hotspot — click on a diagram. Nodes are the clickable parts (groups, edges and texts are decoration,
+// in the same layout format as diagrams; `align: 'left'` left-aligns a node's text). One answer = single
+// select; several = multi-select where each wrong pick cancels a right one. Credit = net hits ÷ answers.
+{ id: 'spof-pbq1', type: 'hotspot', domain: 'architecture', stem: 'Click the single point of failure.',
+  diagram: { size: [640, 200], nodes: [{ id: 'fw', x: 260, y: 80, w: 110, h: 44, label: 'Firewall' }, …], edges: [{ from: 'r1', to: 'fw' }] },
+  answer: ['fw'], explanation: '…', refs: ['resilience-recovery'] }
 ```
 
-Keep ordering questions to 3–8 items and drag-and-drop to about 4–10 items so they fit on a phone. Set `exam.pbqFirst: true` in `cert.js` to open the sample exam with its performance-based questions, as CompTIA does. The validator checks types, target indexes, duplicate items and targets that receive nothing.
+Keep ordering questions to 3–8 items, drag-and-drop to about 4–10 items, and hotspot diagrams around 640–800 px wide so they fit on a phone. Give every fill-in blank a `label` — it’s what screen readers announce. Set `exam.pbqFirst: true` in `cert.js` to open the sample exam with its performance-based questions, as CompTIA does. The validator checks types, target indexes, duplicate items, targets that receive nothing, blanks referenced exactly once (with accepted answers among their options) and hotspot answers/edges that point at real nodes.
 
 Writing guidance (the regimen depends on question quality):
 - Use realistic scenarios with a qualifier ("MOST cost-effective", "LEAST operational overhead").

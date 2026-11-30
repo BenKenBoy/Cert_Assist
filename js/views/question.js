@@ -1,8 +1,8 @@
 // Shared question renderer for section quizzes and the sample exam.
 
 import { h, md, inline } from '../core/dom.js';
-import { isCorrect, credit, qType, hasAnswer } from '../core/quiz-engine.js';
-import { renderOrder, renderMatch } from './pbq.js';
+import { isCorrect, credit, qType, hasAnswer, pbqParts } from '../core/quiz-engine.js';
+import { renderOrder, renderMatch, renderFill, renderHotspot } from './pbq.js';
 import { link } from '../core/router.js';
 
 const NUM_WORDS = ['', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'];
@@ -66,19 +66,19 @@ function explain(cert, q, badge) {
 function renderPbqQuestion({ cert, item, selected, onChange, reveal, number }) {
   const { q, order } = item;
   const t = qType(q);
-  const body = (t === 'order' ? renderOrder : renderMatch)({ q, order, selected, onChange, reveal });
+  const body = ({ order: renderOrder, match: renderMatch, fill: renderFill, hotspot: renderHotspot })[t]({ q, order, selected, onChange, reveal });
   let badge = null;
   if (reveal) {
     const c = credit(q, selected);
-    const n = q.items.length, got = Math.round(c * n);
+    const n = pbqParts(q), got = Math.round(c * n);
     badge = !hasAnswer(q, selected) ? h('span', { class: 'badge bad' }, 'Unanswered')
       : c === 1 ? h('span', { class: 'badge good' }, `Correct — ${n}/${n}`)
-        : h('span', { class: `badge ${c >= 0.5 ? 'warn' : 'bad'}` }, `Partial credit — ${got}/${n} ${t === 'order' ? 'in the right position' : 'placed correctly'} (${Math.round(c * 100)}%)`);
+        : h('span', { class: `badge ${c >= 0.5 ? 'warn' : 'bad'}` }, `Partial credit — ${got}/${n} ${({ order: 'in the right position', match: 'placed correctly', fill: 'blanks correct', hotspot: 'correct (each wrong pick cancels one)' })[t]} (${Math.round(c * 100)}%)`);
   }
   return h('div', { class: 'question pbq-question', id: `question-${q.id}` },
     h('div', { class: 'stem' },
       number ? h('span', { class: 'muted' }, `${number}. `) : null,
-      h('span', { class: 'badge pbq-tag' }, t === 'order' ? 'Performance-based · Ordering' : 'Performance-based · Drag and drop'), ' ',
+      h('span', { class: 'badge pbq-tag' }, `Performance-based · ${({ order: 'Ordering', match: 'Drag and drop', fill: 'Fill in the configuration', hotspot: 'Click on the diagram' })[t]}`), ' ',
       h('span', { html: inline(q.stem) })),
     body,
     reveal ? explain(cert, q, badge) : null);
