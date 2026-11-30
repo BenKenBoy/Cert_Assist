@@ -7,6 +7,9 @@ import { h, put } from '../core/dom.js';
 export const SIMS = {
   's3-console': () => import('./s3-console.js'),
   'iam-policy': () => import('./iam-policy.js'),
+  'firewall-acl': () => import('./firewall-acl.js'),
+  'hash-lab': () => import('./hash-lab.js'),
+  'risk-calculator': () => import('./risk-calculator.js'),
 };
 
 export async function mountSim(id, host, props, ctx) {
@@ -21,11 +24,11 @@ export async function mountSim(id, host, props, ctx) {
   }
 }
 
-/** Shared chrome so every sim looks like a console window. */
-export function simFrame(title, tag, hint) {
+/** Shared chrome so every sim looks like a console window. theme: 'aws' (default) | 'generic'. */
+export function simFrame(title, tag, hint, theme = 'aws') {
   const body = h('div', { class: 'sim-body' });
   const frame = h('section', { class: 'sim', 'aria-label': `${title} simulation` },
-    h('div', { class: 'sim-head' }, h('span', { class: 'sim-tag' }, tag), h('strong', {}, title), hint ? h('span', { class: 'sim-hint' }, hint) : null),
+    h('div', { class: `sim-head ${theme}` }, h('span', { class: 'sim-tag' }, tag), h('strong', {}, title), hint ? h('span', { class: 'sim-hint' }, hint) : null),
     body);
   return { frame, body };
 }

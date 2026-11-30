@@ -5,7 +5,7 @@ A certification is a **package of plain data** under `certs/<cert-id>/`. The eng
 ## 1. Scaffold
 
 ```bash
-cp -r certs/_template certs/comptia-secplus-sy0-801
+cp -r certs/_template certs/my-new-cert
 ```
 
 Register it in `certs/index.js`:
@@ -13,7 +13,8 @@ Register it in `certs/index.js`:
 ```js
 export const CERTS = [
   () => import('./aws-saa-c03/cert.js'),
-  () => import('./comptia-secplus-sy0-801/cert.js'),
+  () => import('./security-plus/cert.js'),
+  () => import('./my-new-cert/cert.js'),
 ];
 ```
 
@@ -123,7 +124,7 @@ Learners can edit these in the app; edits are stored as overrides keyed by `id`,
 
 ## 4. Simulations
 
-Reuse existing sims where they fit (`s3-console`, `iam-policy`). To add one:
+Reuse existing sims where they fit (`s3-console`, `iam-policy`, `firewall-acl`, `hash-lab`, `risk-calculator`). Pass `theme: 'generic'` to `simFrame` for non-AWS styling. To add one:
 
 1. Put the behaviour in a pure module (`js/sims/<name>-model.js`), with no DOM, and unit-test it in `tests/`.
 2. Build the UI module exporting `mount(host, props, ctx)`. Use `simFrame`, `simLog` and `challenges` from `js/sims/index.js` for consistent chrome, an event log and a persisted challenge checklist.

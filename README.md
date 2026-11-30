@@ -39,7 +39,7 @@ Each line of the Design section above, and where it lives in the code:
 | Subjects broken into sections, introductory → advanced | ✅ | `certs/<id>/sections/*.js`, ordered in `cert.js` |
 | Segmented, regimented progression | ✅ | **Strict mode** (default on): a section unlocks only after every chapter is read and the section quiz is passed (pass mark configurable, default 80%). Dashboard shows "Up next". |
 | Concise chapters with interactive diagrams, pages, Q&As | ✅ | Content blocks rendered by `js/render/blocks.js`; declarative clickable SVG diagrams in `js/render/diagram.js`; collapsible `qa` self-checks |
-| In-browser recreations of IT environments | ✅ | `js/sims/` — **S3 console** (buckets, naming rules, versioning, delete markers, Block Public Access, lifecycle + time machine) and **IAM policy simulator**. Sims include challenge checklists that persist. |
+| In-browser recreations of IT environments | ✅ | `js/sims/` — AWS: **S3 console** (buckets, naming rules, versioning, delete markers, Block Public Access, lifecycle + time machine) and **IAM policy simulator**. Security+: **firewall ACL lab** (performance-based-question style scenarios), **hashing lab** (avalanche effect, salting) and **risk calculator** (SLE/ALE, control cost-benefit). Every sim has a challenge checklist that saves your progress. |
 | End-of-section quizzes | ✅ | `js/views/quiz.js` — shuffled questions and choices, single/multi-select, explanations + links back to chapters |
 | Cheat sheets | ✅ | Per section or all-in-one, print / save-as-PDF friendly |
 | Flashcards with add / rewrite | ✅ | Spaced repetition (SM-2 style), cram mode, add your own cards, edit built-in cards (saved as overrides, resettable), hide cards |
@@ -51,9 +51,13 @@ Each line of the Design section above, and where it lives in the code:
 | Certification | Status | Content |
 |---|---|---|
 | AWS Certified Solutions Architect – Associate (SAA-C03) | **Active** | 6 sections · 17 chapters · 2 sims · 6 diagrams · 67 exam-pool questions · 61 flashcards |
-| CompTIA Security+ | Planned (stub) | Pick the exam version first: SY0-701 (English retirement announced for June 2027) or SY0-801 (V8, launching late 2026). Confirm on comptia.org. |
+| CompTIA Security+ V8 (SY0-801) | **Active** | 6 sections · 23 chapters (all 27 official objectives, including the new AI-risk objective) · 3 labs · 5 diagrams · 80 exam-pool questions · 68 flashcards |
 
-AWS domain weights (Secure 30% · Resilient 26% · High-Performing 24% · Cost-Optimized 20%) and exam facts come from the [official SAA-C03 exam guide](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html). Content is original study material, not exam dumps.
+AWS domain weights (Secure 30% · Resilient 26% · High-Performing 24% · Cost-Optimized 20%) and exam facts come from the [official SAA-C03 exam guide](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html).
+
+Security+ V8 domains (General Security Concepts 16% · Threats, Vulnerabilities, and Attacks 24% · Security Architecture 19% · Security Operations 27% · Security Program Management and Oversight 14%) and exam facts (max 90 questions, 90 minutes, 750 on a 100–900 scale, launched November 17, 2026) come from [CompTIA's Security+ V8 page](https://www.comptia.org/en-us/certifications/security/v8/). SY0-701 remains bookable in English until June 11, 2027.
+
+All content is original study material, not exam dumps. Sample-exam "scaled scores" are linear estimates; vendors don't publish their scaling.
 
 ## Architecture
 
@@ -75,7 +79,7 @@ js/
 certs/
   index.js              list of installed cert packages
   aws-saa-c03/          first cert package (data only)
-  security-plus/        planned stub
+  security-plus/        CompTIA Security+ SY0-801 package
   _template/            copy this to start a new cert
 scripts/                serve.mjs (dev server), validate.mjs (content linter)
 tests/                  node:test suites
@@ -101,8 +105,8 @@ See **[docs/ADDING_A_CERTIFICATION.md](docs/ADDING_A_CERTIFICATION.md)** for the
 
 ## Roadmap
 
-- [ ] Security+ content (after the version decision)
-- [ ] More sims: VPC route-table/security-group builder, EC2 launch wizard, Security+ firewall rule lab
+- [x] Security+ SY0-801 content
+- [ ] More sims: VPC route-table/security-group builder, EC2 launch wizard, Security+ log-analysis lab, PKI certificate-chain builder
 - [ ] Performance-based question type (drag-and-drop / ordering) for CompTIA-style exams
 - [ ] Per-question "report an issue" + content versioning so saved progress survives content edits
 - [ ] Optional sync backend (swap `js/core/store.js`)
