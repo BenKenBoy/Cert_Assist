@@ -68,6 +68,8 @@ export default {
           ['**Hybrid**', '**AWS Storage Gateway**', 'Connect on-premises applications to cloud storage (file, volume, tape).'],
           ['**Backup**', '**AWS Backup**', 'Centrally manage and automate backups across AWS services.'],
         ] },
+        { type: 'p', text: '**Try it:** narrow down the block and file services by requirement and match common workloads (the IOPS details go beyond Cloud Practitioner, but the choices are the same).' },
+        { type: 'sim', id: 'storage-lab' },
         { type: 'h', text: 'S3 storage classes' },
         { type: 'table', head: ['Class', 'Use when'], rows: [
           ['S3 Standard', 'Frequently accessed data'],

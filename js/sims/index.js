@@ -30,6 +30,9 @@ export const SIMS = {
   'rds-lab': () => import('./rds-lab.js'),
   'scp-lab': () => import('./scp-lab.js'),
   'access-lab': () => import('./access-lab.js'),
+  'lambda-lab': () => import('./lambda-lab.js'),
+  'storage-lab': () => import('./storage-lab.js'),
+  'wifi-lab': () => import('./wifi-lab.js'),
 };
 
 export async function mountSim(id, host, props, ctx) {

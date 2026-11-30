@@ -30,7 +30,11 @@ export default {
           '**Site survey** and **heat maps** show coverage and rogue access points; place APs to limit signal leakage.',
           '**WPA3** (SAE replaces the WPA2 pre-shared-key handshake, resisting offline dictionary attacks); **WPA3-Enterprise** with **802.1X/RADIUS** (AAA) for organisations.',
           'Avoid WEP/WPA/WPS. Separate guest SSIDs on isolated VLANs.',
+          '**EAP methods**: **EAP-TLS** (certificates on both sides — strongest, no passwords), **PEAP** and **EAP-TTLS** (server certificate + username/password inside a TLS tunnel). Clients must **validate the RADIUS server certificate** or an evil twin can harvest credentials.',
+          '**Protected management frames (802.11w)** stop forged deauthentication frames; mandatory with WPA3. **Enhanced Open (OWE)** encrypts open guest networks without a password (but doesn’t authenticate the AP).',
+          'Hiding the SSID and MAC filtering are not real security controls — both are trivially bypassed.',
         ] },
+        { type: 'sim', id: 'wifi-lab' },
         { type: 'h', text: 'Mobile deployment models' },
         { type: 'table', head: ['Model', 'Meaning', 'Trade-off'], rows: [
           ['**BYOD**', 'Bring your own device', 'Cheap, convenient; least control; use containerisation/MAM.'],
@@ -187,6 +191,9 @@ export default {
     { id: 'op1-q10', domain: 'operations', stem: 'A hospital wants clinicians to open patient records only for their own department, only during their shift, and only from managed devices. Which access control model BEST supports this?',
       choices: ['Attribute-based access control', 'Role-based access control', 'Discretionary access control', 'Mandatory access control'],
       answer: [0], explanation: 'The decision combines **subject** (department, shift), **resource** (department) and **environment** (time, device) attributes — ABAC. RBAC alone grants by role regardless of those attributes.', refs: ['identity-access'] },
+    { id: 'op1-q11', domain: 'operations', stem: 'Employees’ laptops connect to WPA2-Enterprise with PEAP. An attacker sets up an access point with the same SSID and collects employees’ usernames and password hashes. Which TWO changes would BEST prevent this? (Choose TWO.)',
+      choices: ['Configure clients to validate the RADIUS server certificate', 'Move to EAP-TLS with device certificates', 'Hide the SSID', 'Enable MAC filtering', 'Lower the access points’ transmit power'],
+      answer: [0, 1], explanation: 'An evil twin succeeds when clients accept any server certificate. **Validating the server certificate** stops the fake AP, and **EAP-TLS** removes passwords entirely. Hidden SSIDs and MAC filtering are trivially bypassed.', refs: ['secure-computing'] },
     { id: 'op1-q6', domain: 'operations', stem: 'An application needs permission to read a user’s cloud photos without ever handling the user’s password. Which protocol is designed for this?',
       choices: ['SAML', 'OAuth 2.0', 'LDAP', 'Kerberos'], answer: [1],
       explanation: '**OAuth 2.0** provides delegated authorization through access tokens.', refs: ['identity-access'] },
@@ -234,5 +241,6 @@ export default {
     { id: 'op1-f12', front: 'What is access attestation?', back: 'Periodic review where managers/owners confirm users’ access is still appropriate.' },
     { id: 'op1-f13', front: 'Why do banner-based scan findings often produce false positives on Linux?', back: 'Vendors backport security fixes without changing the version string; confirm with a credentialed scan or package check.' },
     { id: 'op1-f14', front: 'Separation of duties example?', back: 'The person who issues a refund (or creates a vendor) cannot also approve it.' },
+    { id: 'op1-f15', front: 'What does 802.11w (PMF) protect against?', back: 'Forged management frames such as deauthentication floods. Mandatory in WPA3.' },
   ],
 };

@@ -149,7 +149,7 @@ Packages are plain ES modules, so related certifications can share data. For exa
 
 ## 4. Simulations
 
-Reuse existing sims where they fit (`s3-console`, `iam-policy`, `vpc-builder`, `ec2-launch`, `firewall-acl`, `hash-lab`, `risk-calculator`, `log-analysis`, `pki-chain`, `responsibility-sorter`, `route53-lab`, `xacct-role`, `ir-tabletop`, `cloudfront-lab`, `s3-policy`, `segmentation-lab`, `asg-sim`, `kms-policy`, `phishing-lab`, `ddb-lab`, `decouple-lab`, `vulnscan-lab`, `rds-lab`, `scp-lab`, `access-lab`). Pass `theme: 'generic'` to `simFrame` for non-AWS styling. To add one:
+Reuse existing sims where they fit (`s3-console`, `iam-policy`, `vpc-builder`, `ec2-launch`, `firewall-acl`, `hash-lab`, `risk-calculator`, `log-analysis`, `pki-chain`, `responsibility-sorter`, `route53-lab`, `xacct-role`, `ir-tabletop`, `cloudfront-lab`, `s3-policy`, `segmentation-lab`, `asg-sim`, `kms-policy`, `phishing-lab`, `ddb-lab`, `decouple-lab`, `vulnscan-lab`, `rds-lab`, `scp-lab`, `access-lab`, `lambda-lab`, `storage-lab`, `wifi-lab`). Pass `theme: 'generic'` to `simFrame` for non-AWS styling. To add one:
 
 1. Put the behaviour in a pure module (`js/sims/<name>-model.js`), with no DOM, and unit-test it in `tests/`.
 2. Build the UI module exporting `mount(host, props, ctx)`. Keep buttons out of any area that re-renders when a text or number field changes — a field's change event fires on blur, and rebuilding the DOM then would swallow the click that caused the blur. Use `simFrame`, `simLog` and `challenges` from `js/sims/index.js` for consistent chrome, an event log and a persisted challenge checklist.

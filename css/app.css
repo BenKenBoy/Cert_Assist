@@ -236,8 +236,8 @@ figure.diagram figcaption { font-size: .85rem; color: var(--muted); margin-top: 
 /* Wide tables inside sim cards scroll horizontally instead of being clipped. */
 .sim .card { overflow-x: auto; }
 /* Chart tokens (dataviz reference palette: categorical slots 1–2, status critical) */
-:root { --viz-1: #257de0; --viz-2: #f47230; --viz-critical: #dc3c3d; --viz-grid: #e6e9ee; }
-:root[data-theme="dark"] { --viz-1: #338ced; --viz-2: #e76624; --viz-critical: #dc3c3d; --viz-grid: #2b3646; }
+:root { --viz-1: #257de0; --viz-2: #f47230; --viz-3: #00b894; --viz-critical: #dc3c3d; --viz-grid: #e6e9ee; }
+:root[data-theme="dark"] { --viz-1: #338ced; --viz-2: #e76624; --viz-3: #00a888; --viz-critical: #dc3c3d; --viz-grid: #2b3646; }
 .viz { position: relative; margin: 8px 0 14px; }
 .viz svg { width: 100%; height: auto; display: block; }
 .viz .axis { fill: var(--muted); font: 11px var(--sans); }
@@ -328,3 +328,13 @@ figure.diagram figcaption { font-size: .85rem; color: var(--muted); margin-top: 
 .model-list li { margin-bottom: 10px; }
 .model-list select { margin-top: 4px; }
 .abac-opt .mono { word-break: normal; overflow-wrap: anywhere; }
+/* Lambda pool bar (categorical slots 1–3; 2px surface gaps between segments) */
+.pool-bar { display: flex; gap: 2px; height: 22px; border-radius: 4px; overflow: hidden; margin: 6px 0 12px; background: var(--surface); }
+.pool-seg { height: 100%; }
+.viz-legend .sw-box { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+/* Storage chooser */
+.storage-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 16px; }
+tr.muted-row td { opacity: .6; }
+/* Wireless configurator */
+.wifi-sub { border-left: 3px solid var(--border); padding-left: 10px; display: grid; gap: 6px; }
+.wifi-toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
