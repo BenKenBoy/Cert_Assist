@@ -44,6 +44,19 @@ export default {
           '**Backtrack** (MySQL) rewinds the cluster to a point in time without restoring; **cloning** creates fast copy-on-write copies for testing.',
         ] },
         { type: 'callout', variant: 'tip', text: 'Global users reading a relational DB with cross-Region DR needs (RPO ≈ 1 s, RTO ≈ 1 min) → **Aurora Global Database**.' },
+        { type: 'h', text: 'Failover, RTO and RPO' },
+        { type: 'table', head: ['Deployment', 'Typical automatic failover', 'Readable standby?', 'Region outage'], rows: [
+          ['RDS Single-AZ', 'None — recover the instance or restore a backup', '—', 'Restore elsewhere'],
+          ['RDS Multi-AZ DB instance', 'Typically **60–120 s**', 'No', 'Add a cross-Region read replica (manual promotion)'],
+          ['RDS Multi-AZ DB cluster', 'Typically **under 35 s**', 'Yes (two)', 'Add a cross-Region read replica'],
+          ['Aurora with ≥1 replica', '~**30 s** (replica promoted)', 'Yes (up to 15)', '**Global Database**: RPO ~1 s, RTO < 1 min'],
+          ['Aurora with no replica', 'Writer recreated (minutes)', '—', '—'],
+        ] },
+        { type: 'list', items: [
+          'Always connect to the **writer/cluster endpoint** (DNS follows failover), not an individual instance endpoint. **RDS Proxy** keeps connections open through failover and pools connections for Lambda.',
+          'Standbys and replicas faithfully copy mistakes: an accidental `DELETE` is replicated everywhere. Only **backups (point-in-time restore)** recover logical errors.',
+        ] },
+        { type: 'sim', id: 'rds-lab' },
         { type: 'qa', q: 'After an RDS Multi-AZ failover, must the application change its connection string?', a: '**No.** The DNS endpoint is repointed to the new primary automatically. (Apps should handle reconnects and respect DNS TTL.)' },
       ],
     },
@@ -129,6 +142,12 @@ export default {
     { id: 'db-q9', domain: 'resilient', stem: 'A DynamoDB table uses the current date as its partition key. Writes are throttled even though provisioned WCU is far above total traffic. What is the BEST fix?',
       choices: ['Choose a high-cardinality partition key (or add a calculated suffix to spread writes)', 'Increase provisioned WCU further', 'Switch to strongly consistent reads', 'Add a local secondary index'],
       answer: [0], explanation: 'Every write today targets one partition key value, which is limited to about **1,000 WCU** no matter how much table capacity exists — a **hot partition**. Spread the load with a high-cardinality key or write sharding.', refs: ['dynamodb-caching'] },
+    { id: 'db-q10', domain: 'resilient', stem: 'A developer accidentally deletes a table in an Aurora cluster that has two Aurora Replicas and a Global Database secondary Region. How can the data be recovered?',
+      choices: ['Restore the cluster to a point in time just before the delete using automated backups', 'Promote an Aurora Replica', 'Fail over to the secondary Region', 'Reboot the writer with failover'],
+      answer: [0], explanation: 'Replicas and Global Database secondaries replicate the DELETE within seconds. Logical errors need **point-in-time restore** from automated backups (or a snapshot).', refs: ['rds-aurora'] },
+    { id: 'db-q11', domain: 'resilient', stem: 'An Aurora PostgreSQL application must fail over in well under a minute and serves bursts of Lambda traffic that exhaust database connections. Which TWO changes help MOST? (Choose TWO.)',
+      choices: ['Add an Aurora Replica in another Availability Zone', 'Put RDS Proxy in front of the cluster', 'Enable Multi-AZ on each Lambda function', 'Point the application at a specific instance endpoint', 'Increase backup retention to 35 days'],
+      answer: [0, 1], explanation: 'With a replica, Aurora promotes it in about 30 seconds instead of recreating the writer. **RDS Proxy** pools Lambda connections and keeps client connections open through failover. Instance endpoints don’t follow failover.', refs: ['rds-aurora'] },
   ],
   cheatsheet: [
     { heading: 'RDS & Aurora', items: [
@@ -163,5 +182,6 @@ export default {
     { id: 'db-f10', front: 'Service for petabyte-scale OLAP analytics?', back: 'Amazon Redshift.' },
     { id: 'db-f11', front: 'DynamoDB per-partition-key limits?', back: 'About 3,000 RCU and 1,000 WCU per partition key value — a hot key throttles regardless of table capacity.' },
     { id: 'db-f12', front: 'RCU for a 10 KB eventually consistent read?', back: '⌈10/4⌉ = 3 units × 0.5 = 1.5 RCU per read.' },
+    { id: 'db-f13', front: 'Typical failover: Multi-AZ instance vs Multi-AZ DB cluster vs Aurora with replica?', back: '60–120 s · under 35 s · ~30 s. Aurora Global Database: RPO ~1 s, RTO < 1 min for Region loss.' },
   ],
 };

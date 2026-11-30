@@ -143,6 +143,8 @@ export default {
           ['**Attribute-based (ABAC)**', 'Attributes of user, resource, environment', 'Managers in the EU on a compliant device during work hours'],
         ] },
         { type: 'p', text: 'Plus **time-of-day restrictions** and the **principle of least privilege**.' },
+        { type: 'p', text: '**Try it:** build a role matrix with least privilege and separation of duties, then see where RBAC runs out and write attribute-based rules for department, shift and device.' },
+        { type: 'sim', id: 'access-lab' },
         { type: 'h', text: 'Multifactor authentication' },
         { type: 'list', items: [
           'Factors: **something you know** (password, PIN), **have** (phone, hardware token, smart card), **are** (biometrics), **somewhere you are** (location).',
@@ -182,6 +184,9 @@ export default {
     { id: 'op1-q9', domain: 'operations', stem: 'A critical, actively exploited vulnerability is found on an end-of-life server for which the vendor will never release a patch. The system cannot be replaced for three months. What is the BEST response?',
       choices: ['Apply compensating controls such as isolation and port restrictions under a documented, time-limited exception', 'Accept the risk permanently because no patch exists', 'Mark the finding as a false positive', 'Purchase cyber insurance and take no technical action'],
       answer: [0], explanation: 'With no patch available, reduce the risk with **compensating controls** and record a time-limited exception approved by the risk owner while the replacement is planned.', refs: ['vulnerability-management'] },
+    { id: 'op1-q10', domain: 'operations', stem: 'A hospital wants clinicians to open patient records only for their own department, only during their shift, and only from managed devices. Which access control model BEST supports this?',
+      choices: ['Attribute-based access control', 'Role-based access control', 'Discretionary access control', 'Mandatory access control'],
+      answer: [0], explanation: 'The decision combines **subject** (department, shift), **resource** (department) and **environment** (time, device) attributes — ABAC. RBAC alone grants by role regardless of those attributes.', refs: ['identity-access'] },
     { id: 'op1-q6', domain: 'operations', stem: 'An application needs permission to read a user’s cloud photos without ever handling the user’s password. Which protocol is designed for this?',
       choices: ['SAML', 'OAuth 2.0', 'LDAP', 'Kerberos'], answer: [1],
       explanation: '**OAuth 2.0** provides delegated authorization through access tokens.', refs: ['identity-access'] },
@@ -228,5 +233,6 @@ export default {
     { id: 'op1-f11', front: 'Three PAM techniques?', back: 'Just-in-time permissions, password vaulting, ephemeral credentials.' },
     { id: 'op1-f12', front: 'What is access attestation?', back: 'Periodic review where managers/owners confirm users’ access is still appropriate.' },
     { id: 'op1-f13', front: 'Why do banner-based scan findings often produce false positives on Linux?', back: 'Vendors backport security fixes without changing the version string; confirm with a credentialed scan or package check.' },
+    { id: 'op1-f14', front: 'Separation of duties example?', back: 'The person who issues a refund (or creates a vendor) cannot also approve it.' },
   ],
 };

@@ -27,6 +27,9 @@ export const SIMS = {
   'ddb-lab': () => import('./ddb-lab.js'),
   'decouple-lab': () => import('./decouple-lab.js'),
   'vulnscan-lab': () => import('./vulnscan-lab.js'),
+  'rds-lab': () => import('./rds-lab.js'),
+  'scp-lab': () => import('./scp-lab.js'),
+  'access-lab': () => import('./access-lab.js'),
 };
 
 export async function mountSim(id, host, props, ctx) {
