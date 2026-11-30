@@ -17,7 +17,7 @@ function ipInCidr(ip, cidr) {
   return (toInt(ip) & mask) === (toInt(base) & mask);
 }
 
-function conditionMatches(cond, ctx) {
+export function conditionMatches(cond, ctx) {
   if (!cond) return true;
   for (const [op, kv] of Object.entries(cond)) {
     for (const [k, expected] of Object.entries(kv)) {

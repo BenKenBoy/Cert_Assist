@@ -45,6 +45,9 @@ export default {
         { type: 'h', text: 'Cross-account access' },
         { type: 'p', text: 'To let principals in Account A use resources in Account B, create a **role in Account B** whose *trust policy* allows Account A, and give Account A’s principals permission to call `sts:AssumeRole`. For services that support resource policies (S3, SQS, KMS, SNS) you can alternatively grant the other account directly in the resource policy.' },
         { type: 'diagram', id: 'cross-account-role', caption: 'Cross-account access with an IAM role and STS temporary credentials.' },
+        { type: 'h', text: 'Lab: build a cross-account role', level: 3 },
+        { type: 'p', text: 'Write the trust policy, the role’s permissions policy and the caller’s identity policy. The tests show each half of the AssumeRole decision, then what the role session can do. The second scenario adds an **ExternalId** for a third-party vendor (the confused-deputy problem).' },
+        { type: 'sim', id: 'xacct-role' },
         { type: 'h', text: 'AWS Organizations' },
         { type: 'list', items: [
           'Group accounts into **organizational units (OUs)**; consolidated billing with volume discounts across accounts.',

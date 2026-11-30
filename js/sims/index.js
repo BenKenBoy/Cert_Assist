@@ -15,6 +15,9 @@ export const SIMS = {
   'log-analysis': () => import('./log-analysis.js'),
   'pki-chain': () => import('./pki-chain.js'),
   'responsibility-sorter': () => import('./responsibility-sorter.js'),
+  'route53-lab': () => import('./route53-lab.js'),
+  'xacct-role': () => import('./xacct-role.js'),
+  'ir-tabletop': () => import('./ir-tabletop.js'),
 };
 
 export async function mountSim(id, host, props, ctx) {

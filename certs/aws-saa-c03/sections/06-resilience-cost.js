@@ -86,6 +86,9 @@ export default {
           '**Health checks** monitor endpoints (or CloudWatch alarms) and remove unhealthy records.',
           '**Alias records** point to AWS resources (ELB, CloudFront, S3 website, API Gateway) — free queries and usable at the **zone apex** (`example.com`), unlike CNAME.',
         ] },
+        { type: 'h', text: 'Lab: Route 53 routing policies' },
+        { type: 'p', text: 'Four scenarios: canary release, lowest latency, active-passive failover and data residency. Configure the records, break endpoints on purpose, and watch what users in five cities resolve. Pay attention to what happens to records **without** health checks.' },
+        { type: 'sim', id: 'route53-lab' },
         { type: 'h', text: 'CloudFront vs Global Accelerator' },
         { type: 'table', head: ['', 'Amazon CloudFront', 'AWS Global Accelerator'], rows: [
           ['What', 'CDN — caches content at edge locations', 'Anycast network entry — routes TCP/UDP over the AWS backbone to the best endpoint'],

@@ -136,6 +136,8 @@ export default {
           '**Amazon API Gateway** — create, publish and secure APIs.',
           '**AWS Direct Connect**, **Site-to-Site VPN**, **Client VPN** — hybrid connectivity.',
         ] },
+        { type: 'p', text: 'Optional deeper dive — see how Route 53 routing policies behave (the canary and failover scenarios are the most relevant at this level):' },
+        { type: 'sim', id: 'route53-lab' },
         { type: 'callout', variant: 'exam', text: 'Security groups = **stateful, instance level, allow only**. Network ACLs = **stateless, subnet level, allow and deny**.' },
         { type: 'qa', q: 'Which service reduces latency for users downloading videos from around the world?', a: '**Amazon CloudFront** (CDN caching at edge locations).' },
       ],

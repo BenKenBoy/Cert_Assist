@@ -44,7 +44,7 @@ export function mount(host, props = {}, ctx) {
         E.INBOUND_RULES.map((r) => h('label', { class: 'toggle small', style: { display: 'flex' } },
           h('input', { type: 'checkbox', checked: c.rules.includes(r.id), onchange: (e) => { c.rules = e.target.checked ? [...c.rules, r.id] : c.rules.filter((x) => x !== r.id); render(); } }), r.label))),
       section('Configure storage',
-        h('div', { class: 'row small' }, h('input', { type: 'number', min: 1, value: c.volumeSize, style: { width: '80px' }, onchange: set('volumeSize') }), 'GiB',
+        h('div', { class: 'row small' }, h('input', { type: 'number', min: 1, value: c.volumeSize, style: { width: '80px' }, oninput: (e) => { c.volumeSize = +e.target.value || 0; } }), 'GiB',
           select('volumeType', [['gp3', 'gp3 (SSD)'], ['gp2', 'gp2 (SSD)'], ['io2', 'io2 (provisioned IOPS)'], ['st1', 'st1 (HDD)']]),
           h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: c.encrypted, onchange: set('encrypted') }), 'Encrypted'))),
       section('Advanced details',
@@ -68,6 +68,7 @@ export function mount(host, props = {}, ctx) {
   }
 
   function launch() {
+    render(); // refresh the summary with any edits that didn't trigger a re-render
     const g = E.grade(c, scenario);
     clear(results);
     if (g.errors.length) { g.errors.forEach((e) => log.err(`RunInstances failed: ${e}`)); put(results, h('p', {}, h('span', { class: 'badge bad' }, 'Launch failed — see errors in the summary'))); return; }
