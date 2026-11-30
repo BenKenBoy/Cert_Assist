@@ -1,5 +1,7 @@
 # Cert_Assist
-Browser Based Professional Certification assist (Starting with AWS and SEC+)
+Browser Based Professional Certification assist 
+
+[Github Pages Link](https://benkenboy.github.io/Cert_Assist/)
 
 ## Description
 In order to better prepare for upcoming certifications, I'm creating a browser based study tool for any certifications I study for. Having taken the MCAT and pivoted to Full-Stack Development, I'd like to apply a strict regimented study approach for all future certifications and create a tool to help myself and others.
@@ -15,6 +17,7 @@ Each section will have end-of-section quizzes, high-level summaries of critical 
 
 When all sections are complete a sample exam will be available, with option for timing and breakdowns of why an answer is right with references to the study material.
 
+This repo and site were built from heavy AI development. I will supplement the AI study materials with updates as I take written exams in preparation for my tests and update the training materials as I see fit during my study efforts.
 ---
 
 ## Getting started
