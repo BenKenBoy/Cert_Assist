@@ -266,3 +266,9 @@ figure.diagram figcaption { font-size: .85rem; color: var(--muted); margin-top: 
 .flag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2px 12px; margin-top: 4px; }
 .mail-item-top { display: flex; align-items: center; gap: 6px; }
 .mail-item-top .mail-from { flex: 1; min-width: 0; }
+/* DynamoDB partition heat bars (single series: slot 1; over-limit uses status critical + ⚠ label) */
+.heat-row { display: flex; align-items: center; gap: 8px; }
+.heat { position: relative; height: 12px; flex: 1; min-width: 100px; background: var(--viz-grid); border-radius: 4px; overflow: hidden; }
+.heat-fill { position: absolute; inset: 0 auto 0 0; background: var(--viz-1); border-radius: 4px; }
+.heat-fill.over { background: var(--viz-critical); }
+.heat-val { font-size: .74rem; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 110px; }

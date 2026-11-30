@@ -65,6 +65,14 @@ export default {
           '**TTL** expires items automatically at no cost. **PITR** restores to any second in the last 35 days; on-demand backups for long-term retention.',
           '**Transactions** provide ACID across multiple items/tables.',
         ] },
+        { type: 'h', text: 'Capacity units and hot partitions' },
+        { type: 'list', items: [
+          '**1 WCU** = one write per second of up to **1 KB** (round up). **1 RCU** = one strongly consistent read per second of up to **4 KB**, or **two** eventually consistent reads. Transactional reads and writes cost **2×**.',
+          'Example: 6 KB items read 100 times/s, eventually consistent → ⌈6/4⌉ = 2 units × 0.5 × 100 = **100 RCU** (200 RCU if strongly consistent).',
+          'Each partition key value can sustain at most **3,000 RCU and 1,000 WCU**. A low-cardinality key (date, status, category) concentrates traffic and **throttles even when table capacity is plentiful** — fix the key (or add a random/calculated suffix, i.e. write sharding), not the capacity.',
+          '**Provisioned + auto scaling** is cheapest for steady, predictable load; auto scaling takes minutes, so sudden spikes throttle. **On-demand** absorbs unpredictable spikes at a higher per-request price.',
+        ] },
+        { type: 'sim', id: 'ddb-lab' },
         { type: 'callout', variant: 'exam', text: 'Microsecond read latency for a read-heavy DynamoDB table → **DAX** (DynamoDB Accelerator), a write-through in-memory cache that needs no app logic changes beyond the client.' },
         { type: 'h', text: 'Amazon ElastiCache' },
         { type: 'table', head: ['', 'Redis OSS / Valkey', 'Memcached'], rows: [
@@ -115,6 +123,12 @@ export default {
     { id: 'db-q7', domain: 'performant', stem: 'Which TWO use cases are best suited to ElastiCache for Redis/Valkey rather than Memcached? (Choose TWO.)',
       choices: ['Session store that must survive a node failure', 'Simple multi-threaded object cache with no replication needs', 'Real-time leaderboard using sorted sets', 'Data warehouse queries', 'Storing large binary files'],
       answer: [0, 2], explanation: 'Redis/Valkey supports **replication with Multi-AZ failover** and **rich data structures** like sorted sets. Memcached is simple and non-replicated.', refs: ['dynamodb-caching'] },
+    { id: 'db-q8', domain: 'performant', stem: 'An application reads 8 KB DynamoDB items 500 times per second using strongly consistent reads. How many read capacity units are required?',
+      choices: ['500 RCU', '1,000 RCU', '2,000 RCU', '4,000 RCU'],
+      answer: [1], explanation: '8 KB ÷ 4 KB = **2 RCU** per strongly consistent read × 500 reads/s = **1,000 RCU**. Eventually consistent reads would need half (500 RCU).', refs: ['dynamodb-caching'] },
+    { id: 'db-q9', domain: 'resilient', stem: 'A DynamoDB table uses the current date as its partition key. Writes are throttled even though provisioned WCU is far above total traffic. What is the BEST fix?',
+      choices: ['Choose a high-cardinality partition key (or add a calculated suffix to spread writes)', 'Increase provisioned WCU further', 'Switch to strongly consistent reads', 'Add a local secondary index'],
+      answer: [0], explanation: 'Every write today targets one partition key value, which is limited to about **1,000 WCU** no matter how much table capacity exists — a **hot partition**. Spread the load with a high-cardinality key or write sharding.', refs: ['dynamodb-caching'] },
   ],
   cheatsheet: [
     { heading: 'RDS & Aurora', items: [
@@ -147,5 +161,7 @@ export default {
     { id: 'db-f8', front: 'DynamoDB multi-Region active-active feature?', back: 'Global tables.' },
     { id: 'db-f9', front: 'Redis/Valkey vs Memcached in one line?', back: 'Redis/Valkey: replication, persistence, rich data types. Memcached: simple, multi-threaded, no replication.' },
     { id: 'db-f10', front: 'Service for petabyte-scale OLAP analytics?', back: 'Amazon Redshift.' },
+    { id: 'db-f11', front: 'DynamoDB per-partition-key limits?', back: 'About 3,000 RCU and 1,000 WCU per partition key value — a hot key throttles regardless of table capacity.' },
+    { id: 'db-f12', front: 'RCU for a 10 KB eventually consistent read?', back: '⌈10/4⌉ = 3 units × 0.5 = 1.5 RCU per read.' },
   ],
 };

@@ -33,6 +33,8 @@ export default {
         { type: 'h', text: 'Amazon SNS (topics — push, fan-out)' },
         { type: 'p', text: 'Publish once; SNS pushes to every subscriber: SQS, Lambda, HTTP(S), email, SMS, mobile push, Firehose. **Filter policies** deliver only matching messages to a subscription. FIFO topics pair with FIFO queues for ordered fan-out.' },
         { type: 'diagram', id: 'sns-sqs-fanout', caption: 'SNS → SQS fan-out: one event, many independent consumers.' },
+        { type: 'p', text: '**Try it:** design the messaging for three systems, then replay outages, bursts, poison messages and producer retries against your design.' },
+        { type: 'sim', id: 'decouple-lab' },
         { type: 'h', text: 'Amazon EventBridge (event bus — routing)' },
         { type: 'list', items: [
           'Routes events from AWS services, your apps and SaaS partners to targets using **rules with content-based patterns**.',
@@ -159,6 +161,12 @@ export default {
     { id: 'res-q7', domain: 'cost', stem: 'A company wants to be alerted when forecasted monthly spend exceeds a threshold and to identify underutilised EC2 instances to right-size. Which TWO services should be used? (Choose TWO.)',
       choices: ['AWS Budgets', 'AWS Compute Optimizer', 'Amazon Inspector', 'AWS Config', 'Amazon Macie'],
       answer: [0, 1], explanation: '**Budgets** alerts on actual/forecasted spend; **Compute Optimizer** recommends right-sizing from utilisation data.', refs: ['cost-optimization'] },
+    { id: 'res-q8', domain: 'resilient', stem: 'Workers take up to 4 minutes to process each SQS message. Some messages are processed twice, and a few malformed messages are retried for days. Which TWO changes fix this? (Choose TWO.)',
+      choices: ['Set the visibility timeout above the maximum processing time', 'Configure a dead-letter queue with a maxReceiveCount of a few attempts', 'Switch to short polling', 'Reduce the message retention period to 1 minute', 'Replace the queue with an SNS topic'],
+      answer: [0, 1], explanation: 'A visibility timeout shorter than processing lets the message reappear and be processed again. A **DLQ** removes poison messages after `maxReceiveCount` failures instead of retrying until retention expires.', refs: ['decoupling'] },
+    { id: 'res-q9', domain: 'performant', stem: 'An SQS FIFO queue uses the same MessageGroupId for every message. Ordering is correct, but the backlog keeps growing even after adding consumers. What should change?',
+      choices: ['Use a MessageGroupId per entity (for example, per account) so groups are processed in parallel', 'Switch to a standard queue', 'Increase the visibility timeout', 'Enable long polling'],
+      answer: [0], explanation: 'FIFO allows only one in-flight message per group, so a single group serialises everything. Per-entity groups keep the order that matters while unlocking parallelism.', refs: ['decoupling'] },
   ],
   cheatsheet: [
     { heading: 'Decoupling', items: [
@@ -194,5 +202,6 @@ export default {
     { id: 'res-f9', front: 'Why use an alias record instead of a CNAME?', back: 'Works at the zone apex, targets AWS resources, and alias queries to AWS resources are free.' },
     { id: 'res-f10', front: 'Global Accelerator vs CloudFront?', back: 'GA: static anycast IPs, TCP/UDP, no caching, fast failover. CloudFront: CDN caching for HTTP(S).' },
     { id: 'res-f11', front: 'Tool to get alerted when forecasted spend exceeds a threshold?', back: 'AWS Budgets.' },
+    { id: 'res-f12', front: 'SQS FIFO MessageGroupId?', back: 'Order is guaranteed within a group; different groups process in parallel. One in-flight message per group.' },
   ],
 };

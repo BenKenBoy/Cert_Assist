@@ -24,6 +24,9 @@ export const SIMS = {
   'asg-sim': () => import('./asg-sim.js'),
   'kms-policy': () => import('./kms-policy.js'),
   'phishing-lab': () => import('./phishing-lab.js'),
+  'ddb-lab': () => import('./ddb-lab.js'),
+  'decouple-lab': () => import('./decouple-lab.js'),
+  'vulnscan-lab': () => import('./vulnscan-lab.js'),
 };
 
 export async function mountSim(id, host, props, ctx) {
