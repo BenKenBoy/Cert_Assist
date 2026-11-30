@@ -1,0 +1,141 @@
+# Adding a certification
+
+A certification is a **package of plain data** under `certs/<cert-id>/`. The engine renders it; you never need to touch `js/` to add one (only to add a new *kind* of block or simulation).
+
+## 1. Scaffold
+
+```bash
+cp -r certs/_template certs/comptia-secplus-sy0-801
+```
+
+Register it in `certs/index.js`:
+
+```js
+export const CERTS = [
+  () => import('./aws-saa-c03/cert.js'),
+  () => import('./comptia-secplus-sy0-801/cert.js'),
+];
+```
+
+Run `npm run validate` after every editing session.
+
+## 2. `cert.js`
+
+| Field | Required | Notes |
+|---|---|---|
+| `id` | ✓ | Lowercase/digits/hyphens. Also namespaces saved progress, so **don't rename it** after people start studying. |
+| `code`, `vendor`, `title`, `description` | ✓ | Shown on the home page, dashboard and nav. |
+| `status` | ✓ | `'active'` or `'planned'` (planned = roadmap card, not clickable). |
+| `exam` | | `{ questions, questionsNote?, minutes, passingScore?, scale?: [lo, hi], passPercent, format?, guideUrl? }`. `minutes / questions` sets the timed sample exam's pace; `passPercent` is the raw % treated as a pass. |
+| `domains` | ✓ (active) | `[{ id, name, weight }]`, weights summing to **100**. Used to weight the sample exam and break down results. |
+| `sections` | ✓ (active) | Ordered array: introductory first. With strict mode, each unlocks after the previous one is complete. |
+| `examBank` | | Extra exam-only questions. The exam pool = every section quiz question + `examBank`. |
+| `diagrams` | | `{ [id]: diagramSpec }` referenced from chapter blocks. |
+
+## 3. Sections
+
+```js
+export default {
+  id: 'network-security',          // unique within the cert
+  title: 'Network Security',
+  summary: 'One sentence.',
+  objectives: ['…'],               // shown on the section page
+  chapters: [ /* chapter */ ],
+  quiz: [ /* question */ ],        // end-of-section quiz (aim for 6–10)
+  cheatsheet: [ /* group */ ],
+  flashcards: [ /* card */ ],
+};
+```
+
+### Chapters
+
+```js
+{ id: 'firewalls', title: 'Firewalls', minutes: 12, domains: ['d3'], summary: '…', blocks: [ … ] }
+```
+
+**Block types** (rendered by `js/render/blocks.js`). Strings support inline markdown: `**bold**`, `*italic*`, `` `code` ``, `[text](https://…)` — HTML is escaped.
+
+| Block | Shape |
+|---|---|
+| Paragraph | `{ type: 'p', text }` |
+| Heading | `{ type: 'h', text, level?: 3 }` (default level 2) |
+| List | `{ type: 'list', items: [...], ordered?: true }` |
+| Callout | `{ type: 'callout', variant: 'exam' \| 'tip' \| 'warning' \| 'note', title?, text }` |
+| Table | `{ type: 'table', head: [...], rows: [[...], ...] }` (every row must match the header length) |
+| Code | `{ type: 'code', text }` |
+| Diagram | `{ type: 'diagram', id, caption? }` or `{ type: 'diagram', spec: {...}, caption? }` |
+| Self-check Q&A | `{ type: 'qa', q, a }` (collapsible) |
+| Simulation | `{ type: 'sim', id, props? }` — id must be registered in `js/sims/index.js` |
+
+### Diagram specs
+
+Declarative SVG (see `js/render/diagram.js`). Coordinates are in the `size` viewBox. Nodes with `info` become clickable and show the text below the diagram.
+
+```js
+{
+  size: [700, 300],
+  groups: [{ x, y, w, h, label, cls: 'dash' | 'accent' | 'box' | 'good' }],
+  nodes:  [{ id, x, y, w, h, label, sub?, cls?: 'box' | 'accent' | 'good' | 'warn' | 'bad' | 'dash', info? }],
+  edges:  [{ from, to, label?, dashed?, both? }],
+  texts:  [{ x, y, text, cls?: 'label' | 'title' | 'text', anchor?: 'start' | 'middle' | 'end' }],
+}
+```
+
+Tip: lay groups out first, then nodes, and check that edges don't cross unrelated boxes.
+
+### Questions (quiz and examBank)
+
+```js
+{
+  id: 'net-q1',                    // unique within the cert
+  domain: 'd3',                    // must be a cert domain id
+  stem: 'Scenario… Which TWO…? (Choose TWO.)',
+  choices: ['…', '…', '…', '…'],
+  answer: [0, 2],                  // indexes into choices; >1 = multi-select
+  explanation: 'Why the right answers are right AND why the distractors are wrong.',
+  refs: ['firewalls'],             // chapter ids — power "Review:" links and exam study recommendations
+  shuffle: false,                  // optional: keep choice order (e.g. "All of the above")
+}
+```
+
+Writing guidance (the regimen depends on question quality):
+- Use realistic scenarios with a qualifier ("MOST cost-effective", "LEAST operational overhead").
+- Distractors should be plausible — real services/terms that are wrong *for this scenario*.
+- Multi-select stems must say "(Choose TWO.)" etc.
+- Always include `refs`.
+
+### Cheat sheets
+
+```js
+cheatsheet: [
+  { heading: 'Key facts', items: ['…', '…'] },
+  { heading: 'Comparison', table: { head: ['A', 'B'], rows: [['…', '…']] } },
+]
+```
+
+### Flashcards
+
+```js
+flashcards: [{ id: 'net-f1', front: 'Question', back: 'Answer' }]
+```
+
+Learners can edit these in the app; edits are stored as overrides keyed by `id`, so **keep ids stable**. Changing an id orphans the learner's edits and review history for that card.
+
+## 4. Simulations
+
+Reuse existing sims where they fit (`s3-console`, `iam-policy`). To add one:
+
+1. Put the behaviour in a pure module (`js/sims/<name>-model.js`), with no DOM, and unit-test it in `tests/`.
+2. Build the UI module exporting `mount(host, props, ctx)`. Use `simFrame`, `simLog` and `challenges` from `js/sims/index.js` for consistent chrome, an event log and a persisted challenge checklist.
+3. Register it in `SIMS` in `js/sims/index.js`.
+4. Embed with `{ type: 'sim', id: '<name>', props: {...} }`.
+
+`ctx` provides `cert`, `getSimState(key)` and `setSimState(key, value)` for persistence.
+
+## 5. Checklist before committing
+
+- [ ] `npm run check` passes (0 errors; read the warnings)
+- [ ] Domain weights sum to 100 and match the official exam objectives
+- [ ] Every chapter is reachable, every question has `refs`
+- [ ] Facts checked against the vendor's current documentation (cite the exam guide URL in `cert.js`)
+- [ ] Walked through it in the browser with strict mode on

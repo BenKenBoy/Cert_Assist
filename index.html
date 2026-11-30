@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cert_Assist</title>
+  <meta name="description" content="Browser-based, regimented study tool for professional certifications." />
+  <link rel="stylesheet" href="css/app.css" />
+  <script>
+    // Apply saved theme before first paint to avoid a flash.
+    try { const t = JSON.parse(localStorage.getItem('certassist:settings') || '{}').theme; if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true">CA</span>
+      <span>Cert_Assist</span>
+    </a>
+    <nav class="topnav" id="topnav" aria-label="Certification navigation"></nav>
+    <div class="topbar-actions">
+      <a class="icon-btn" href="#/settings" title="Settings &amp; data">⚙</a>
+      <button class="icon-btn" id="theme-toggle" title="Toggle light/dark">◐</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Study outline"></aside>
+    <main id="app" tabindex="-1"><p class="muted">Loading…</p></main>
+  </div>
+  <noscript>Cert_Assist needs JavaScript enabled.</noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
