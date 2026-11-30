@@ -40,9 +40,12 @@ export function escapeHtml(s) {
  */
 export function inline(text) {
   let s = escapeHtml(text ?? '');
-  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  // Pull code spans out first so * and _ inside them (e.g. `*.example.com`) aren't treated as emphasis.
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+  s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[+i]}</code>`);
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, href) => {
     const safe = /^(#|https?:\/\/)/.test(href) ? href : '#';
     const ext = safe.startsWith('http') ? ' target="_blank" rel="noopener"' : '';

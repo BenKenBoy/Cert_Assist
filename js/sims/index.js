@@ -10,6 +10,10 @@ export const SIMS = {
   'firewall-acl': () => import('./firewall-acl.js'),
   'hash-lab': () => import('./hash-lab.js'),
   'risk-calculator': () => import('./risk-calculator.js'),
+  'vpc-builder': () => import('./vpc-builder.js'),
+  'ec2-launch': () => import('./ec2-launch.js'),
+  'log-analysis': () => import('./log-analysis.js'),
+  'pki-chain': () => import('./pki-chain.js'),
 };
 
 export async function mountSim(id, host, props, ctx) {

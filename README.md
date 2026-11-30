@@ -18,6 +18,7 @@ Each section will have end-of-section quizzes, high-level summaries of critical 
 When all sections are complete a sample exam will be available, with option for timing and breakdowns of why an answer is right with references to the study material.
 
 This repo and site were built from heavy AI development. I will supplement the AI study materials with updates as I take written exams in preparation for my tests and update the training materials as I see fit during my study efforts.
+
 ---
 
 ## Getting started
@@ -42,7 +43,7 @@ Each line of the Design section above, and where it lives in the code:
 | Subjects broken into sections, introductory → advanced | ✅ | `certs/<id>/sections/*.js`, ordered in `cert.js` |
 | Segmented, regimented progression | ✅ | **Strict mode** (default on): a section unlocks only after every chapter is read and the section quiz is passed (pass mark configurable, default 80%). Dashboard shows "Up next". |
 | Concise chapters with interactive diagrams, pages, Q&As | ✅ | Content blocks rendered by `js/render/blocks.js`; declarative clickable SVG diagrams in `js/render/diagram.js`; collapsible `qa` self-checks |
-| In-browser recreations of IT environments | ✅ | `js/sims/` — AWS: **S3 console** (buckets, naming rules, versioning, delete markers, Block Public Access, lifecycle + time machine) and **IAM policy simulator**. Security+: **firewall ACL lab** (performance-based-question style scenarios), **hashing lab** (avalanche effect, salting) and **risk calculator** (SLE/ALE, control cost-benefit). Every sim has a challenge checklist that saves your progress. |
+| In-browser recreations of IT environments | ✅ | `js/sims/` — AWS: **S3 console** (buckets, naming rules, versioning, delete markers, Block Public Access, lifecycle + time machine), **IAM policy simulator**, **VPC builder** (route tables, IGW, NAT, S3 gateway endpoint, chained security groups, with reachability explanations) and **EC2 launch wizard** (three scenarios graded on AMI/architecture, instance family, network, storage, IAM role, IMDSv2, purchasing). Security+: **firewall ACL lab** (performance-based-question style scenarios), **hashing lab** (avalanche effect, salting), **risk calculator** (SLE/ALE, control cost-benefit), **log-analysis lab** (flag indicators in Windows, web and DNS logs, then answer analyst questions) and **certificate-chain builder** (validate like a browser, diagnose expired, mismatched, revoked and untrusted chains). Every sim has a challenge checklist that saves your progress. |
 | End-of-section quizzes | ✅ | `js/views/quiz.js` — shuffled questions and choices, single/multi-select, explanations + links back to chapters |
 | Cheat sheets | ✅ | Per section or all-in-one, print / save-as-PDF friendly |
 | Flashcards with add / rewrite | ✅ | Spaced repetition (SM-2 style), cram mode, add your own cards, edit built-in cards (saved as overrides, resettable), hide cards |
@@ -53,8 +54,8 @@ Each line of the Design section above, and where it lives in the code:
 
 | Certification | Status | Content |
 |---|---|---|
-| AWS Certified Solutions Architect – Associate (SAA-C03) | **Active** | 6 sections · 17 chapters · 2 sims · 6 diagrams · 67 exam-pool questions · 61 flashcards |
-| CompTIA Security+ V8 (SY0-801) | **Active** | 6 sections · 23 chapters (all 27 official objectives, including the new AI-risk objective) · 3 labs · 5 diagrams · 80 exam-pool questions · 68 flashcards |
+| AWS Certified Solutions Architect – Associate (SAA-C03) | **Active** | 6 sections · 17 chapters · 4 sims · 6 diagrams · 67 exam-pool questions · 61 flashcards |
+| CompTIA Security+ V8 (SY0-801) | **Active** | 6 sections · 23 chapters (all 27 official objectives, including the new AI-risk objective) · 5 labs · 5 diagrams · 80 exam-pool questions · 68 flashcards |
 
 AWS domain weights (Secure 30% · Resilient 26% · High-Performing 24% · Cost-Optimized 20%) and exam facts come from the [official SAA-C03 exam guide](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html).
 
@@ -109,7 +110,8 @@ See **[docs/ADDING_A_CERTIFICATION.md](docs/ADDING_A_CERTIFICATION.md)** for the
 ## Roadmap
 
 - [x] Security+ SY0-801 content
-- [ ] More sims: VPC route-table/security-group builder, EC2 launch wizard, Security+ log-analysis lab, PKI certificate-chain builder
+- [x] VPC builder, EC2 launch wizard, log-analysis lab, certificate-chain builder
+- [ ] More sims: Route 53 routing-policy lab, IAM cross-account role builder, Security+ incident-response tabletop
 - [ ] Performance-based question type (drag-and-drop / ordering) for CompTIA-style exams
 - [ ] Per-question "report an issue" + content versioning so saved progress survives content edits
 - [ ] Optional sync backend (swap `js/core/store.js`)

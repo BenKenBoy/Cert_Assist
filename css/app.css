@@ -228,3 +228,8 @@ figure.diagram figcaption { font-size: .85rem; color: var(--muted); margin-top: 
 .bitgrid { display: grid; grid-template-columns: repeat(64, 1fr); gap: 1px; margin: 8px 0; }
 .bitgrid span { height: 8px; background: var(--surface-2); border-radius: 1px; }
 .bitgrid span.diff { background: var(--bad); }
+.loglines tr.hit td { background: var(--good-soft); }
+.loglines tr.missed td { background: var(--bad-soft); }
+.loglines tr.fp td { background: var(--warn-soft); }
+.loglines td.mono { font-size: .76rem; }
+.loglines td:nth-child(2), .loglines td:nth-child(3) { white-space: nowrap; }

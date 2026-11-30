@@ -49,3 +49,44 @@ test('risk: SLE/ALE formulas and control value', () => {
   assert.equal(r.net, 4500);
   assert.equal(r.worthIt, true);
 });
+
+import { LOG_SCENARIOS, gradeFlags, gradeAnswers } from '../js/sims/log-model.js';
+import { PKI_SCENARIOS, validateChain, hostMatches } from '../js/sims/pki-model.js';
+
+test('logs: grading flags and answers', () => {
+  for (const sc of Object.values(LOG_SCENARIOS)) {
+    const iocs = sc.lines.filter((l) => l.ioc).map((l) => l.id);
+    assert.ok(iocs.length >= 3);
+    assert.equal(gradeFlags(sc, iocs).pass, true);
+    assert.equal(gradeFlags(sc, iocs.slice(1)).pass, false);
+    assert.equal(gradeAnswers(sc, sc.questions.map((q) => q.answer)).pass, true);
+    for (const q of sc.questions) assert.ok(q.answer < q.choices.length);
+  }
+  const sc = LOG_SCENARIOS.spray;
+  const all = sc.lines.map((l) => l.id);
+  assert.equal(gradeFlags(sc, all).pass, false, 'flagging everything is not a pass');
+});
+
+test('PKI: wildcard matches exactly one label', () => {
+  assert.ok(hostMatches('*.example.com', 'api.example.com'));
+  assert.ok(!hostMatches('*.example.com', 'api.dev.example.com'));
+  assert.ok(!hostMatches('*.example.com', 'example.com'));
+  assert.ok(hostMatches('Shop.Example.com', 'shop.example.com'));
+});
+
+test('PKI: valid chain passes; wrong order and distractor fail', () => {
+  const g = PKI_SCENARIOS.good;
+  assert.equal(validateChain(g, ['leaf', 'int2', 'root']).valid, true);
+  assert.equal(validateChain(g, ['leaf', 'root', 'int2']).valid, false);
+  assert.equal(validateChain(g, ['leaf', 'int1', 'root']).valid, false);
+  assert.equal(validateChain(g, ['leaf', 'int2']).valid, false, 'incomplete chain');
+});
+
+test('PKI: each broken scenario fails for the diagnosed reason', () => {
+  const failed = (k, chain) => validateChain(PKI_SCENARIOS[k], chain).checks.filter((c) => !c.pass).map((c) => c.name).join(' | ');
+  assert.match(failed('expired', ['leaf', 'int1', 'root']), /Issuing CA 1 is within its validity/);
+  assert.match(failed('mismatch', ['leaf', 'int2', 'root']), /Name matches/);
+  assert.match(failed('revoked', ['leaf', 'int2', 'root']), /not revoked/);
+  assert.match(failed('untrusted', ['leaf', 'iroot']), /trust store/);
+  for (const k of ['expired', 'mismatch', 'revoked', 'untrusted']) assert.equal(validateChain(PKI_SCENARIOS[k], PKI_SCENARIOS[k].certs.map((c) => c.id)).valid, false);
+});
