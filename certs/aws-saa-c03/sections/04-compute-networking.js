@@ -173,7 +173,23 @@ export default {
         { type: 'list', items: [
           'Managed front door for REST, HTTP and WebSocket APIs: authorization (IAM, Cognito, Lambda authorizers), throttling, usage plans/API keys, caching (REST), request validation.',
           'Endpoint types: **edge-optimised** (via CloudFront), **regional**, **private** (VPC only).',
+          '**HTTP APIs** are cheaper and simpler; **REST APIs** add API keys and usage plans, response caching, request validation and AWS WAF integration.',
         ] },
+        { type: 'h', text: 'Throttling and caching' },
+        { type: 'table', head: ['Control', 'What it does', 'Exam cue'], rows: [
+          ['**Account limit** (per Region)', '10,000 requests/s with a burst bucket of 5,000, shared by every API in the account and Region (raise via a quota increase)', 'One API’s spike throttles another API → limit the noisy API’s stage'],
+          ['**Stage / method throttling**', 'Token bucket (rate + burst) for a stage or a single method, shared by all its callers', 'Protect a backend that can only take N requests/s'],
+          ['**Usage plans + API keys**', 'Per-client rate, burst and quota (per day, week or month)', 'Different tiers for partners; one client must not starve others'],
+          ['**API cache** (REST only)', 'Stores responses per cache key for the TTL: default 300 s, max 3,600 s, 0 disables. Only GET methods are cached by default', 'Read-heavy endpoint, backend overloaded, slightly stale data acceptable'],
+        ] },
+        { type: 'list', items: [
+          'Over-limit requests get **HTTP 429 Too Many Requests**; clients should retry with exponential backoff and jitter.',
+          'Limits apply in order: usage plan (per client) → stage/method → account. A stage limit alone can’t isolate clients from each other.',
+          '**Cache keys**: path, query-string and header parameters are only part of the key if you add them. Leave out a parameter the response depends on and users get each other’s responses; add one that doesn’t matter (e.g. `utm_source`) and the hit ratio collapses.',
+          'Clients can bypass a cache entry with `Cache-Control: max-age=0`. Tick **Require authorization** so only callers allowed `execute-api:InvalidateCache` can do it.',
+          'API keys identify clients for usage plans — they are **not** an authorization mechanism. Use IAM, Cognito or a Lambda authorizer for that.',
+        ] },
+        { type: 'sim', id: 'apigw-lab' },
         { type: 'h', text: 'Containers' },
         { type: 'table', head: ['Service', 'What it is', 'Choose when'], rows: [
           ['**Amazon ECS**', 'AWS-native container orchestrator', 'Simplest container platform; deep AWS integration.'],
@@ -222,6 +238,12 @@ export default {
     { id: 'cmp-q8', domain: 'performant', stem: 'A data-processing job runs for about 45 minutes per input file. The team wants to avoid managing servers. Which compute option is appropriate?',
       choices: ['AWS Lambda', 'Amazon ECS on AWS Fargate', 'Amazon EC2 Spot Instances in an ASG managed by the team', 'Amazon API Gateway'],
       answer: [1], explanation: 'Lambda has a **15-minute** maximum. **Fargate** runs long containers without server management.', refs: ['serverless-containers'] },
+    { id: 'cmp-q12', domain: 'resilient', stem: 'A SaaS company exposes a REST API to partners. One partner’s misconfigured script floods the API, and other partners start receiving HTTP 429 errors. How should the company give each partner its own limit?',
+      choices: ['Create usage plans with rate, burst and quota limits and issue each partner an API key', 'Lower the stage-level throttling limit', 'Enable API caching on the stage', 'Request an increase to the account-level throttling quota'], answer: [0],
+      explanation: '**Usage plans** throttle per API key, so one client can’t use up a shared limit. A lower stage limit is shared by everyone and would hurt the well-behaved partners more.', refs: ['serverless-containers'] },
+    { id: 'cmp-q13', domain: 'performant', stem: 'A REST API returns product details that change every 10 minutes. The backend struggles at peak, and responses depend on the product ID and a `currency` query parameter. Which configuration reduces backend load without returning wrong data?',
+      choices: ['Enable API caching with a TTL of 300 seconds and add the product ID and currency as cache key parameters', 'Enable API caching with a TTL of 3,600 seconds and no cache key parameters', 'Switch to an HTTP API and enable its response cache', 'Add a usage plan with a lower rate limit'], answer: [0],
+      explanation: 'Every parameter the response depends on must be in the **cache key**; a TTL under 10 minutes keeps prices fresh. HTTP APIs don’t offer API caching; a lower limit just rejects customers.', refs: ['serverless-containers'] },
   ],
   cheatsheet: [
     { heading: 'EC2', items: [
@@ -263,5 +285,8 @@ export default {
     { id: 'cmp-f9', front: 'Which load balancer gives static IPs and supports UDP?', back: 'Network Load Balancer.' },
     { id: 'cmp-f10', front: 'Lambda max timeout and memory?', back: '15 minutes; 128 MB – 10,240 MB.' },
     { id: 'cmp-f11', front: 'Reserved vs provisioned concurrency (Lambda)?', back: 'Reserved: guarantees and caps concurrency for a function. Provisioned: keeps environments initialised to avoid cold starts.' },
+    { id: 'cmp-f15', front: 'API Gateway default account throttle?', back: '10,000 requests/s per Region with a 5,000-request burst bucket, shared by all APIs in the account. Over-limit calls get HTTP 429.' },
+    { id: 'cmp-f16', front: 'API Gateway cache TTL?', back: 'Default 300 s, maximum 3,600 s, 0 disables caching. REST APIs only; GET methods by default.' },
+    { id: 'cmp-f17', front: 'Usage plan vs stage throttling?', back: 'Usage plan: per API key (client) rate, burst and quota. Stage/method throttling: one limit shared by every caller.' },
   ],
 };

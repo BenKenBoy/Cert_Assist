@@ -73,6 +73,17 @@ export default {
           '**AWS Elastic Disaster Recovery** — continuous block-level replication of servers into AWS for low RPO (seconds) and fast recovery.',
           'Infrastructure as code (CloudFormation) makes rebuilding in a DR Region repeatable.',
         ] },
+        { type: 'h', text: 'AWS Backup plans' },
+        { type: 'table', head: ['Setting', 'Key facts'], rows: [
+          ['**Backup rule**', 'Frequency (hourly to monthly, or cron), start window (default 8 h), completion window (default 7 days), retention, lifecycle, copies. Every rule in a plan applies to every assigned resource.'],
+          ['**Resource assignment**', 'By tag (e.g. `backup=gold`) or resource ID/type. Tag-based assignment picks up new resources automatically.'],
+          ['**Continuous backup (PITR)**', 'Restore to any second within the retention window — **max 35 days**. Supported for RDS, Aurora, S3 (and SAP HANA on EC2). The only way to get an RPO of minutes; snapshots run at most hourly.'],
+          ['**Cold storage**', 'Cheaper tier for EBS, EFS and DynamoDB (advanced features), among others. Recovery points must stay in cold storage **at least 90 days**, so retention ≥ cold-after + 90.'],
+          ['**Copies**', 'Cross-Region (disaster recovery) and cross-account (isolation from a compromised account). A copied continuous backup becomes a snapshot.'],
+          ['**Vault Lock**', '**Governance** mode: privileged IAM users can still remove the lock. **Compliance** mode: after a grace time of at least **3 days (72 h)** nobody — not the root user, not AWS — can change it or delete recovery points early. Jobs whose retention is outside the lock’s min/max fail.'],
+        ] },
+        { type: 'callout', variant: 'exam', text: 'Ransomware protection → copy backups to a **separate account** and lock that vault in **compliance mode**. RPO of minutes for a database → **continuous backup**. Long-term retention at low cost → **cold storage** (where supported).' },
+        { type: 'sim', id: 'backup-lab' },
         { type: 'h', text: 'Amazon Route 53' },
         { type: 'table', head: ['Routing policy', 'Behaviour', 'Use case'], rows: [
           ['Simple', 'One record, possibly several values (random order)', 'Single resource'],
@@ -167,6 +178,12 @@ export default {
     { id: 'res-q9', domain: 'performant', stem: 'An SQS FIFO queue uses the same MessageGroupId for every message. Ordering is correct, but the backlog keeps growing even after adding consumers. What should change?',
       choices: ['Use a MessageGroupId per entity (for example, per account) so groups are processed in parallel', 'Switch to a standard queue', 'Increase the visibility timeout', 'Enable long polling'],
       answer: [0], explanation: 'FIFO allows only one in-flight message per group, so a single group serialises everything. Per-entity groups keep the order that matters while unlocking parallelism.', refs: ['decoupling'] },
+    { id: 'res-q10', domain: 'secure', stem: 'After a ransomware incident, a company needs backups that no one — including administrators of the production account — can delete before 35 days. Which approach meets this requirement?',
+      choices: ['Copy backups to a vault in a separate backup account and apply AWS Backup Vault Lock in compliance mode with a minimum retention of 35 days', 'Apply Vault Lock in governance mode to the production vault', 'Enable MFA delete on the production account', 'Use an IAM policy that denies backup:DeleteRecoveryPoint to developers'], answer: [0],
+      explanation: '**Compliance-mode Vault Lock** becomes immutable after its grace time; a **separate account** keeps backups out of reach of a compromised production account. Governance mode and IAM policies can be changed by privileged users.', refs: ['dr-global'] },
+    { id: 'res-q11', domain: 'resilient', stem: 'An RDS database must be restorable to any point in the last 14 days with no more than 15 minutes of data loss, using AWS Backup. Which backup rule meets this?',
+      choices: ['Enable continuous backups (point-in-time recovery) with a 14-day retention', 'Hourly snapshot backups kept for 14 days', 'Daily snapshots moved to cold storage after 7 days', 'Weekly snapshots copied to another Region'], answer: [0],
+      explanation: '**Continuous backups** support point-in-time restore (up to 35 days). Snapshots run at most hourly, giving an RPO of up to an hour.', refs: ['dr-global'] },
   ],
   cheatsheet: [
     { heading: 'Decoupling', items: [
@@ -202,6 +219,9 @@ export default {
     { id: 'res-f9', front: 'Why use an alias record instead of a CNAME?', back: 'Works at the zone apex, targets AWS resources, and alias queries to AWS resources are free.' },
     { id: 'res-f10', front: 'Global Accelerator vs CloudFront?', back: 'GA: static anycast IPs, TCP/UDP, no caching, fast failover. CloudFront: CDN caching for HTTP(S).' },
     { id: 'res-f11', front: 'Tool to get alerted when forecasted spend exceeds a threshold?', back: 'AWS Budgets.' },
+    { id: 'res-f13', front: 'AWS Backup continuous backup (PITR) max retention?', back: '35 days. Supported for RDS, Aurora and S3 (among others).' },
+    { id: 'res-f14', front: 'AWS Backup cold storage rule?', back: 'Recovery points must stay in cold storage at least 90 days: retention ≥ move-to-cold + 90. Not every resource type supports cold storage.' },
+    { id: 'res-f15', front: 'Vault Lock governance vs compliance?', back: 'Governance: users with sufficient IAM permissions can remove it. Compliance: immutable after a grace time of at least 3 days — even AWS can’t change it.' },
     { id: 'res-f12', front: 'SQS FIFO MessageGroupId?', back: 'Order is guaranteed within a group; different groups process in parallel. One in-flight message per group.' },
   ],
 };
