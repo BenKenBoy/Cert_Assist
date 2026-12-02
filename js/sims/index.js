@@ -3,6 +3,7 @@
 // Modules load lazily so chapters without sims stay light.
 
 import { h, put } from '../core/dom.js';
+import { recordActivity } from '../core/activity.js';
 
 export const SIMS = {
   's3-console': () => import('./s3-console.js'),
@@ -73,12 +74,12 @@ export function challenges(list, ctx, simKey) {
   const items = list.map((c) => ({ ...c, li: h('li', {}, c.text) }));
   const el = h('div', { class: 'sim-challenge' }, h('strong', {}, 'Try it: '), h('ul', {}, items.map((i) => i.li)));
   const check = (state) => {
-    let changed = false;
+    let changed = 0;
     for (const i of items) {
-      if (!saved.has(i.id) && i.done(state)) { saved.add(i.id); changed = true; }
+      if (!saved.has(i.id) && i.done(state)) { saved.add(i.id); changed++; }
       i.li.classList.toggle('done', saved.has(i.id));
     }
-    if (changed) ctx?.setSimState?.(simKey, { done: [...saved] });
+    if (changed) { ctx?.setSimState?.(simKey, { done: [...saved] }); if (ctx?.setSimState) recordActivity('sim', changed); }
   };
   check({});
   return { el, check };

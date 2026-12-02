@@ -1,10 +1,15 @@
 // Persistence layer. Everything lives in localStorage, namespaced per certification,
-// so adding a new cert never collides with existing progress. Swap this module to add sync later.
+// so adding a new cert never collides with existing progress. Optional sync (js/core/sync.js) merges
+// these keys with a sync file or a self-hosted endpoint; nothing here talks to a network.
 
 import { upgradeSchema } from './content.js';
 
 const NS = 'certassist';
 const SETTINGS_KEY = `${NS}:settings`;
+const ACTIVITY_KEY = `${NS}:activity`;
+export const DEVICE_KEY = `${NS}:device`;   // this browser's random id (never synced)
+export const SYNC_KEY = `${NS}:sync`;       // sync status for this browser (never synced)
+export const LOCAL_ONLY = new Set([DEVICE_KEY, SYNC_KEY]);
 const listeners = new Set();
 
 export const DEFAULT_SETTINGS = Object.freeze({
@@ -13,6 +18,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   sectionPassPercent: 80,      // end-of-section quiz score needed to complete a section
   unlockExamEarly: false,      // allow the sample exam before every section is complete
   newCardsPerSession: 20,
+  dailyGoal: 20,               // study points per day (see js/core/activity.js)
+  showStreaks: true,
 });
 
 function read(key, fallback) {
@@ -26,7 +33,20 @@ function write(key, value) {
 export function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
 export function getSettings() { return { ...DEFAULT_SETTINGS, ...read(SETTINGS_KEY, {}) }; }
-export function setSettings(patch) { write(SETTINGS_KEY, { ...getSettings(), ...patch }); }
+export function setSettings(patch) { write(SETTINGS_KEY, { ...getSettings(), ...patch, _updatedAt: Date.now() }); }
+
+export function getActivity() { return read(ACTIVITY_KEY, { days: {} }); }
+export function setActivity(a) { write(ACTIVITY_KEY, a); }
+
+export function deviceId() {
+  let id = read(DEVICE_KEY, null);
+  if (!id) { id = `d-${Math.random().toString(36).slice(2, 10)}`; write(DEVICE_KEY, id); }
+  return id;
+}
+
+/** Raw read/write of any certassist key (used by sync). */
+export function readKey(k) { return read(k, null); }
+export function writeKey(k, v) { write(k, v); }
 
 function emptyProgress() {
   return {
@@ -64,12 +84,12 @@ export function exportAll() {
   const out = { app: 'Cert_Assist', version: 2, exportedAt: new Date().toISOString(), data: {} };
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (k && k.startsWith(`${NS}:`)) out.data[k] = read(k, null);
+    if (k && k.startsWith(`${NS}:`) && !LOCAL_ONLY.has(k)) out.data[k] = read(k, null);
   }
   return out;
 }
 
 export function importAll(obj) {
   if (!obj || obj.app !== 'Cert_Assist' || typeof obj.data !== 'object') throw new Error('Not a Cert_Assist backup file.');
-  for (const [k, v] of Object.entries(obj.data)) if (k.startsWith(`${NS}:`)) write(k, v);
+  for (const [k, v] of Object.entries(obj.data)) if (k.startsWith(`${NS}:`) && !LOCAL_ONLY.has(k)) write(k, v);
 }

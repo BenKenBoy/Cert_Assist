@@ -1,6 +1,7 @@
 import { h, clear, fmtDate, pct, progressBar, put } from '../core/dom.js';
 import { certStatus, examPool, domainName } from '../core/registry.js';
 import { getProgress, update } from '../core/store.js';
+import { recordActivity } from '../core/activity.js';
 import { buildExam, presentQuestion, score, scaled, hasAnswer, isPbq, credit } from '../core/quiz-engine.js';
 import { link, setLeaveGuard } from '../core/router.js';
 import { renderQuestion } from './question.js';
@@ -119,6 +120,7 @@ export function examView({ cert, refreshChrome }) {
       setLeaveGuard(null);
       const seconds = Math.min(elapsed(), timedArg ? lim : Infinity);
       const result = score(itemsArg.map((it) => ({ q: it.q, selected: answersArg.get(it.q.id) || [] })));
+      recordActivity('question', answersArg.size);
       update(cert.id, (p) => p.exams.push({ at: Date.now(), correct: result.correct, points: result.points, total: result.total, percent: result.percent, byDomain: result.byDomain, timed: timedArg, seconds }));
       refreshChrome();
       results(itemsArg, answersArg, result, timeUp, seconds, timedArg);

@@ -3,6 +3,7 @@ import { sectionStatus, isSectionLocked, certStatus, effectiveCards, domainName 
 import { getProgress, getSettings, update } from '../core/store.js';
 import { describeNotice } from '../core/content.js';
 import { reportLink } from './report.js';
+import { streakCard } from './streak.js';
 import { buildQueue } from '../core/srs.js';
 import { link } from '../core/router.js';
 
@@ -45,6 +46,7 @@ export function dashboardView({ cert }) {
     h('h1', {}, cert.title),
     md('p', cert.description, { class: 'muted' }),
     notice,
+    streakCard({ compact: true }),
 
     h('div', { class: 'grid' },
       h('div', { class: 'card' }, h('div', { class: 'small muted' }, 'Overall progress'), h('div', { class: 'score-big' }, `${st.percent}%`), progressBar(st.percent), h('div', { class: 'small muted', style: { marginTop: '6px' } }, `${st.sectionsComplete} of ${st.sectionsTotal} sections complete`)),

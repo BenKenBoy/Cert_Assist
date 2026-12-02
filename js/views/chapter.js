@@ -5,6 +5,7 @@ import { link, navigate } from '../core/router.js';
 import { renderBlocks } from '../render/blocks.js';
 import { lockedNotice } from './section.js';
 import { reportLink } from './report.js';
+import { recordActivity } from '../core/activity.js';
 
 export function chapterView({ cert, params, refreshChrome }) {
   const c = cert._chapters.get(params.chapterId);
@@ -45,7 +46,7 @@ export function chapterView({ cert, params, refreshChrome }) {
     h('div', { class: 'row between no-print' },
       prevChapter ? h('a', { class: 'btn', href: link('cert', cert.id, 'chapter', prevChapter.id) }, `← ${prevChapter.title}`) : h('span'),
       h('div', { class: 'row' },
-        h('button', { class: 'btn', onclick: () => { update(cert.id, (p) => { if (p.chapters[c.id]) { delete p.chapters[c.id]; delete p.sectionsDone[s.id]; } else p.chapters[c.id] = Date.now(); }); paint(); refreshChrome(); } }, 'Toggle complete'),
-        h('button', { class: 'btn primary', onclick: () => { update(cert.id, (p) => { p.chapters[c.id] ||= Date.now(); }); navigate(nextHref.slice(1)); } }, `Mark complete · ${nextLabel}`))),
+        h('button', { class: 'btn', onclick: () => { update(cert.id, (p) => { if (p.chapters[c.id]) { delete p.chapters[c.id]; delete p.sectionsDone[s.id]; } else { p.chapters[c.id] = Date.now(); recordActivity('chapter'); } }); paint(); refreshChrome(); } }, 'Toggle complete'),
+        h('button', { class: 'btn primary', onclick: () => { update(cert.id, (p) => { if (!p.chapters[c.id]) { p.chapters[c.id] = Date.now(); recordActivity('chapter'); } }); navigate(nextHref.slice(1)); } }, `Mark complete · ${nextLabel}`))),
   );
 }

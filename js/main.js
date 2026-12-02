@@ -2,7 +2,8 @@
 
 import { h, clear } from './core/dom.js';
 import { route, resolve, link, parseHash, getLeaveGuard, setLeaveGuard } from './core/router.js';
-import { loadAll, getCert, sectionStatus, isSectionLocked, certStatus, syncCompletions } from './core/registry.js';
+import { loadAll, getCert, sectionStatus, isSectionLocked, certStatus, syncCompletions, reconcileAll } from './core/registry.js';
+import { startAutoSync } from './core/sync.js';
 import { getProgress, getSettings, setSettings } from './core/store.js';
 
 import { homeView } from './views/home.js';
@@ -116,3 +117,21 @@ window.addEventListener('beforeunload', (e) => { if (getLeaveGuard()) { e.preven
 window.addEventListener('hashchange', render);
 await loadAll();
 render();
+
+// Optional sync: when another device's progress arrives, refresh overview pages automatically and
+// offer a refresh elsewhere (never mid-quiz or mid-exam, where it would wipe unsaved answers).
+function toast(text, action) {
+  document.querySelector('.toast')?.remove();
+  const el = h('div', { class: 'toast', role: 'status' }, text,
+    action ? h('button', { class: 'btn sm', onclick: () => { el.remove(); action.run(); } }, action.label) : null,
+    h('button', { class: 'btn sm', 'aria-label': 'Dismiss', onclick: () => el.remove() }, '✕'));
+  document.body.append(el);
+  setTimeout(() => el.remove(), 15000);
+}
+startAutoSync({ onRemoteChange: () => {
+  reconcileAll();
+  const { path } = parseHash();
+  const overview = path === '/' || /^\/cert\/[^/]+$/.test(path) || path === '/settings';
+  if (overview && !getLeaveGuard()) render();
+  else toast('Progress synced from another device.', getLeaveGuard() ? null : { label: 'Refresh page', run: render });
+} });

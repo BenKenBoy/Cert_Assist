@@ -52,6 +52,8 @@ Each line of the Design section above, and where it lives in the code:
 | Answer breakdowns with references | ✅ | Per-question explanations, per-domain scores, approximate scaled score, "review these chapters" list built from missed questions, attempt history |
 | Report an issue | ✅ | `js/core/report.js` — every question (after it's answered), chapter, flashcard and course dashboard has a **⚑ Report an issue** link that opens GitHub's new-issue page in a new tab, pre-filled with the item id, its text, the learner's answer (for questions), the content version and the page. Nothing is sent by the app: the learner reviews and submits the issue on GitHub themselves, so the site stays fully static. Set `ISSUES_URL` to `null` to hide the links (e.g. in a fork). |
 | Progress survives content edits | ✅ | `js/core/content.js` — each chapter, question and flashcard has an automatic fingerprint; a course's **content version** is a fingerprint of all of them (shown on the dashboard). On load, saved progress is reconciled with the installed content: ids listed in `cert.renamed` carry completions, quiz scores, flashcard schedules and edits to their new ids; progress for removed items is archived (and restored if they return); completed sections stay complete when chapters are added, so later sections never re-lock; completed chapters that changed are marked **Updated**; personal flashcard edits whose original changed are marked **Original updated**; a one-time dashboard notice summarises what changed. |
+| Study streaks & daily goals | ✅ | `js/core/activity.js` — chapters (10 points), quiz and exam questions (1), flashcard reviews (1) and lab challenges (5) earn study points. A card on the home page and each course dashboard shows today's progress toward the daily goal (10/20/40/60 points, set in Settings or on the card), the current and best streak, and a 26-week activity calendar. Today counts until midnight, so an unfinished day never breaks a streak early. Points are kept per device so synced devices add up instead of double-counting. |
+| Optional sync | ✅ | `js/core/sync.js` — still no server. **File sync** (Chromium desktop browsers): create a sync file in a folder your cloud drive already syncs (OneDrive, Dropbox, iCloud Drive, Google Drive) and choose the same file on each computer; the app syncs on load, a few seconds after changes and when the tab regains focus. **Merge a backup** works in every browser. Merging keeps earliest completions, best quiz scores, the latest flashcard review, every exam attempt, newest settings and each device's study points; deleted custom flashcards stay deleted. For a self-hosted backend, set `SYNC_ENDPOINT` to a URL that answers GET/PUT with the backup JSON (cookie-authenticated by your server; the app never handles passwords or tokens). |
 
 ## Certifications
 
@@ -87,6 +89,8 @@ js/
     store.js            localStorage persistence, namespaced per cert; export/import
     content.js          content fingerprints/versions + reconciling saved progress after edits (pure)
     report.js           pre-filled GitHub "report an issue" links (pure)
+    activity.js         study points, streaks and the activity calendar
+    sync.js             optional sync: merge (pure), sync-file and self-hosted HTTP adapters
     router.js           hash router + navigation guard
     srs.js              spaced-repetition scheduler (pure)
     quiz-engine.js      grading (incl. PBQ partial credit), shuffling, weighted exam assembly (pure)
@@ -110,7 +114,7 @@ docs/                   ADDING_A_CERTIFICATION.md
 2. **Content is data, validated.** `npm run validate` catches broken references, bad answer indexes, unknown block types and domain-weight errors before they reach a learner.
 3. **Sims are shared.** A simulation is registered once in `js/sims/index.js` and embedded by any cert (`{ type: 'sim', id: 'iam-policy' }`). Keep the behaviour model in a pure module (e.g. `s3-model.js`) so it can be unit-tested.
 4. **Zero dependencies, static hosting.** Vanilla ES modules; no build step to rot.
-5. **Learner data stays local.** Progress is in the browser's localStorage (`certassist:*` keys); Settings → Export/Import moves it between devices. Issue reports are written and submitted by the learner on GitHub; the app sends nothing.
+5. **Learner data stays local.** Progress is in the browser's localStorage (`certassist:*` keys); Settings → Sync between devices (a file in your own cloud drive) or Export / Merge a backup moves it between devices. The sync file is the same data as a backup, so keep it in a private folder. Issue reports are written and submitted by the learner on GitHub; the app sends nothing.
 
 ## Adding a certification
 
@@ -134,9 +138,9 @@ When editing an existing course, renaming or removing ids is safe: add old → n
 - [x] DynamoDB capacity/partition-key lab, SQS/SNS decoupling designer, Security+ vulnerability-scan triage lab
 - [x] Aurora/RDS high-availability failover lab, AWS Organizations SCP designer, Security+ access-control (RBAC/ABAC) policy lab
 - [x] Lambda concurrency & throttling lab, EBS/EFS/FSx storage chooser, Security+ wireless security (WPA3/802.1X) configurator
-- [ ] More sims: API Gateway throttling & caching lab, AWS Backup plan designer, Security+ digital forensics chain-of-custody lab
+- [x] API Gateway throttling & caching lab, AWS Backup plan designer, Security+ digital forensics chain-of-custody lab
 - [x] Performance-based question type (drag-and-drop / ordering) for CompTIA-style exams
 - [x] More performance-based formats: fill-in-the-blank config (e.g. firewall rule fields) and hotspot/click-on-diagram
 - [x] Per-question "report an issue" + content versioning so saved progress survives content edits
-- [ ] Optional sync backend (swap `js/core/store.js`)
-- [ ] Study streaks / daily goals on the dashboard
+- [x] Optional sync without a server (sync file in your cloud drive, backup merging, pluggable self-hosted endpoint)
+- [x] Study streaks / daily goals on the dashboard

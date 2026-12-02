@@ -2,6 +2,7 @@ import { h, md, clear, put } from '../core/dom.js';
 import { effectiveCards } from '../core/registry.js';
 import { getProgress, update, getSettings } from '../core/store.js';
 import { reportLink } from './report.js';
+import { recordActivity } from '../core/activity.js';
 import { buildQueue, review, previewInterval, GRADES, isNew } from '../core/srs.js';
 import { shuffle } from '../core/quiz-engine.js';
 import { link, navigate } from '../core/router.js';
@@ -71,6 +72,7 @@ function study(cert, sectionId, body, cram) {
 
     const grade = (g) => {
       if (!cram) update(cert.id, (p) => { p.cards[card.id] = review(p.cards[card.id], g); });
+      recordActivity('card');
       reviewed++;
       queue.shift();
       if (g === GRADES.AGAIN) queue.splice(Math.min(3, queue.length), 0, card); // re-show soon this session
@@ -113,7 +115,7 @@ function manage(cert, sectionId, body) {
     h('label', { class: 'field' }, h('span', {}, 'Back'), back),
     h('button', { class: 'btn primary', onclick: () => {
       if (!front.value.trim() || !back.value.trim()) { alert('Both sides need text.'); return; }
-      update(cert.id, (p) => p.customCards.push({ id: `custom-${Date.now().toString(36)}`, sectionId: secSel.value, front: front.value.trim(), back: back.value.trim(), custom: true }));
+      update(cert.id, (p) => p.customCards.push({ id: `custom-${Date.now().toString(36)}`, sectionId: secSel.value, front: front.value.trim(), back: back.value.trim(), custom: true, updatedAt: Date.now() }));
       refresh();
     } }, 'Add card')));
 
@@ -131,7 +133,7 @@ function manage(cert, sectionId, body) {
           h('button', { class: 'btn sm', onclick: () => startEdit() }, 'Edit'),
           kind === 'builtin' && edit ? h('button', { class: 'btn sm', onclick: () => { update(cert.id, (p) => { delete p.cardEdits[card.id]; }); refresh(); } }, 'Reset') : null,
           kind === 'builtin' ? h('button', { class: 'btn sm', onclick: () => { update(cert.id, (p) => { p.hiddenCards = hidden.has(card.id) ? p.hiddenCards.filter((x) => x !== card.id) : [...p.hiddenCards, card.id]; }); refresh(); } }, hidden.has(card.id) ? 'Unhide' : 'Hide') : null,
-          kind === 'custom' ? h('button', { class: 'btn sm danger', onclick: () => { if (confirm('Delete this card?')) { update(cert.id, (p) => { p.customCards = p.customCards.filter((c) => c.id !== card.id); delete p.cards[card.id]; }); refresh(); } } }, 'Delete') : null)),
+          kind === 'custom' ? h('button', { class: 'btn sm danger', onclick: () => { if (confirm('Delete this card?')) { update(cert.id, (p) => { p.customCards = p.customCards.filter((c) => c.id !== card.id); delete p.cards[card.id]; (p.deletedCards ||= {})[card.id] = Date.now(); }); refresh(); } } }, 'Delete') : null)),
       md('div', shown.front, { style: { fontWeight: 600, marginTop: '6px' } }),
       md('div', shown.back, { class: 'small muted' }),
       kind === 'builtin' ? h('div', { class: 'small', style: { marginTop: '6px' } }, reportLink({ kind: 'flashcard', cert, id: card.id, text: card.front, where: cert._sections.get(card.sectionId)?.title, itemVersion: cert._fp?.cards[card.id] })) : null);
@@ -145,8 +147,8 @@ function manage(cert, sectionId, body) {
         h('div', { class: 'row' },
           h('button', { class: 'btn primary sm', onclick: () => {
             update(cert.id, (p) => {
-              if (kind === 'custom') Object.assign(p.customCards.find((c) => c.id === card.id), { front: f.value.trim(), back: b.value.trim() });
-              else p.cardEdits[card.id] = { front: f.value.trim(), back: b.value.trim() };
+              if (kind === 'custom') Object.assign(p.customCards.find((c) => c.id === card.id), { front: f.value.trim(), back: b.value.trim(), updatedAt: Date.now() });
+              else p.cardEdits[card.id] = { front: f.value.trim(), back: b.value.trim(), at: Date.now() };
             });
             refresh();
           } }, 'Save'),

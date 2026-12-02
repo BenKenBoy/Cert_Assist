@@ -375,3 +375,11 @@ tr.muted-row td { opacity: .6; }
 .uc-opts { display: grid; gap: 6px; margin-top: 6px; }
 .uc-opt { display: flex; gap: 8px; align-items: flex-start; }
 .uc-opt pre { margin: 0; flex: 1; font-size: .76rem; padding: 6px 8px; }
+
+/* Study streak card */
+.streak-num { font-size: 1.05rem; margin: 2px 0; }
+.streak-num strong { font-size: 2rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.streak-map svg { display: block; max-width: none; width: auto; height: auto; }
+.streak-map .viz-legend { gap: 4px; align-items: center; }
+.streak-map .viz-legend .cell { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; }
+.toast { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 10px 14px; font-size: .9rem; max-width: calc(100vw - 32px); }

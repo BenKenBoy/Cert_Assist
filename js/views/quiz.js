@@ -1,6 +1,7 @@
 import { h, clear, put } from '../core/dom.js';
 import { isSectionLocked, domainName } from '../core/registry.js';
 import { update, getSettings } from '../core/store.js';
+import { recordActivity } from '../core/activity.js';
 import { presentQuestion, score, shuffle, hasAnswer, isPbq } from '../core/quiz-engine.js';
 import { link } from '../core/router.js';
 import { renderQuestion } from './question.js';
@@ -33,6 +34,7 @@ export function quizView({ cert, params, refreshChrome }) {
     if (answers.size < items.length && !confirm(`You have ${items.length - answers.size} unanswered question(s). Submit anyway?`)) return;
     const result = score(items.map((it) => ({ q: it.q, selected: answers.get(it.q.id) || [] })));
     const passed = result.percent >= passMark;
+    recordActivity('question', answers.size);
     update(cert.id, (p) => {
       const prev = p.quizzes[s.id] || { best: 0, attempts: 0 };
       p.quizzes[s.id] = { best: Math.max(prev.best, result.percent), last: result.percent, attempts: prev.attempts + 1, passedAt: prev.passedAt || (passed ? Date.now() : undefined) };

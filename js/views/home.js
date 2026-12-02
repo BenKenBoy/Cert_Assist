@@ -1,6 +1,7 @@
 import { h, md, progressBar } from '../core/dom.js';
 import { listCerts, certStatus } from '../core/registry.js';
 import { link } from '../core/router.js';
+import { streakCard } from './streak.js';
 
 export function homeView() {
   const certs = listCerts();
@@ -18,6 +19,7 @@ export function homeView() {
   };
   return h('div', {},
     h('h1', {}, 'Certifications'),
+    streakCard(),
     h('p', { class: 'muted' }, 'Pick a certification. Work through sections in order: read each chapter, pass the section quiz, then drill flashcards and cheat sheets. When every section is complete, sit the timed sample exam.'),
     h('div', { class: 'grid' }, active.map(card)),
     planned.length ? [h('h2', {}, 'On the roadmap'), h('div', { class: 'grid' }, planned.map(card))] : null,
